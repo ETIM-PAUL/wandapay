@@ -13,8 +13,10 @@ import { createPriceService } from './coingecko/prices';
 import { createPriceStream } from './coingecko/stream';
 import { createUsage } from './coingecko/usage';
 import type { Config } from './config';
+import { createMarketService } from './market/service';
 import { createFxRates } from './pricing/fx';
 import { createLocalPrices } from './pricing/local-price';
+import { marketRoutes } from './routes/market';
 import { priceRoutes } from './routes/prices';
 import { tokenRoutes } from './routes/tokens';
 import { createCoinList } from './tokens/coin-list';
@@ -68,6 +70,8 @@ export function buildApp(config: Config, options: AppOptions = {}) {
   const fx = createFxRates({ cache, fetch: options.fetch });
   const localPrices = createLocalPrices({ prices, fx, coinList, client, cache, onchain });
 
+  const market = createMarketService({ client, cache, onchain });
+
   app.addHook('onClose', async () => {
     stream?.close();
     await cache.close();
@@ -98,6 +102,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
 
     priceRoutes(routes, localPrices);
     tokenRoutes(routes, resolver);
+    marketRoutes(routes, market, localPrices);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
   });

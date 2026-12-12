@@ -65,6 +65,15 @@ curl -H 'x-wandapay-currency: NGN' 'http://localhost:3000/v1/prices?ids=solana'
 - With a paid plan, live prices stream over `CGSimplePrice` and `OnchainSimpleTokenPrice`.
 - `node apps/api/scripts/check-prices.mjs` checks that 20 tokens are priced, and fast from cache.
 
+### Liquidity and charts
+
+`GET /v1/tokens/{address}/market` sums up a token's pools: liquidity, 24 hour volume, pool age, trade counts and recent sell pressure. `GET /v1/tokens/{address}/chart?range=1D|1W|1M|1Y` returns candles. Both need a key. Only pools against SOL, stablecoins and a few other major tokens count, because anyone can fake a huge pool against a token they made up. Without a paid plan, price history goes back about six months.
+
+- `/onchain/networks/solana/tokens/{address}/pools`
+- `/onchain/networks/solana/pools/{pool}/trades`
+- `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}`
+- With a key, `node apps/api/scripts/check-market.mjs` checks the summary for 20 tokens.
+
 Data by CoinGecko API.
 
 ## Environments

@@ -8,6 +8,7 @@ import {
 
 import type { Cache } from '../cache';
 import { type CoinGeckoClient, CoinGeckoError } from '../coingecko/client';
+import { isExitPool } from '../market/exit-tokens';
 import type { CoinList, ListedToken, SolanaCoinList } from './coin-list';
 
 export const TOKEN_TTL_SECONDS = {
@@ -53,7 +54,10 @@ interface OnchainTokenAttributes {
 interface PoolSearchResponse {
   data?: {
     attributes: { reserve_in_usd: string | null };
-    relationships: { base_token: { data: { id: string } } };
+    relationships: {
+      base_token: { data: { id: string } };
+      quote_token: { data: { id: string } };
+    };
   }[];
   included?: { id: string; type: string; attributes: OnchainTokenAttributes }[];
 }
@@ -183,7 +187,10 @@ export function createTokenResolver(options: TokenResolverOptions) {
     const liquidity = new Map<string, number>();
     for (const pool of response.data ?? []) {
       const id = pool.relationships.base_token.data.id;
-      if (tokens.get(id)?.symbol.toLowerCase() !== symbol) continue;
+      const token = tokens.get(id);
+      if (token?.symbol.toLowerCase() !== symbol) continue;
+      // A made-up pair could otherwise put a copycat at the top.
+      if (!isExitPool(pool.relationships, token.address)) continue;
       liquidity.set(id, (liquidity.get(id) ?? 0) + Number(pool.attributes.reserve_in_usd ?? 0));
     }
     return [...liquidity]

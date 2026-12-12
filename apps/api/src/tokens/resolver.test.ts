@@ -28,9 +28,12 @@ const onchainToken = (address: string, symbol: string, coinId: string | null) =>
   coingecko_coin_id: coinId,
 });
 
-const pool = (mint: string, reserve: number) => ({
+const pool = (mint: string, reserve: number, quote = SOL_MINT) => ({
   attributes: { reserve_in_usd: String(reserve) },
-  relationships: { base_token: { data: { id: `solana_${mint}` } } },
+  relationships: {
+    base_token: { data: { id: `solana_${mint}` } },
+    quote_token: { data: { id: `solana_${quote}` } },
+  },
 });
 
 function setup({ onchain = true } = {}) {
@@ -57,7 +60,13 @@ function setup({ onchain = true } = {}) {
     }
     if (pathname.endsWith('/search/pools')) {
       return Response.json({
-        data: [pool(THIN_COPY, 10), pool(NEW_TOKEN, 500), pool(NEW_TOKEN, 400)],
+        data: [
+          pool(THIN_COPY, 10),
+          // Billions against a made-up token count for nothing.
+          pool(THIN_COPY, 1e9, 'mvines9iiHiQTysrwkJjGf2gb9Ex9jXJX8ns3qwf2kN'),
+          pool(NEW_TOKEN, 500),
+          pool(NEW_TOKEN, 400),
+        ],
         included: [NEW_TOKEN, THIN_COPY].map((mint) => ({
           id: `solana_${mint}`,
           type: 'token',

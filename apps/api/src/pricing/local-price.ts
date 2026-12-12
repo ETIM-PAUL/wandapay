@@ -72,6 +72,12 @@ export function createLocalPrices(options: LocalPriceOptions) {
   });
 
   return {
+    /** For amounts that arrive in dollars, such as liquidity and chart candles. */
+    async usdRate(currency: string) {
+      const supported = await prices.supports(currency);
+      return { currency, ...(await fromUsd(currency, supported)) };
+    },
+
     async get(request: PriceRequest, currency: string): Promise<Record<string, CoinPrice>> {
       const supported = await prices.supports(currency);
 
