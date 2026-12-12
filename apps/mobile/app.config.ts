@@ -1,0 +1,54 @@
+import type { ExpoConfig } from 'expo/config';
+
+// Public values only: everything in here ships inside the APK.
+const VARIANTS = {
+  dev: { name: 'Wandapay Dev', suffix: '.dev', scheme: 'wandapay-dev' },
+  staging: { name: 'Wandapay Staging', suffix: '.staging', scheme: 'wandapay-staging' },
+  prod: { name: 'Wandapay', suffix: '', scheme: 'wandapay' },
+} as const;
+
+const appEnv = (process.env.APP_ENV || 'dev') as keyof typeof VARIANTS;
+const variant = VARIANTS[appEnv];
+if (!variant) throw new Error(`APP_ENV must be dev, staging or prod, got "${appEnv}"`);
+
+const BACKGROUND = '#0b0d12';
+
+const config: ExpoConfig = {
+  name: variant.name,
+  slug: 'wandapay',
+  version: '0.1.0',
+  orientation: 'portrait',
+  icon: './assets/icon.png',
+  scheme: variant.scheme,
+  userInterfaceStyle: 'dark',
+  backgroundColor: BACKGROUND,
+  android: {
+    package: `com.wandapay.app${variant.suffix}`,
+    adaptiveIcon: {
+      backgroundColor: '#E6F4FE',
+      foregroundImage: './assets/android-icon-foreground.png',
+      backgroundImage: './assets/android-icon-background.png',
+      monochromeImage: './assets/android-icon-monochrome.png',
+    },
+    blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
+    predictiveBackGestureEnabled: false,
+  },
+  plugins: [
+    ['expo-dev-client', { showMenuAtLaunch: false, skipOnboarding: true }],
+    'expo-router',
+    [
+      'expo-splash-screen',
+      { image: './assets/splash-icon.png', imageWidth: 200, backgroundColor: BACKGROUND },
+    ],
+    'react-native-quick-crypto',
+  ],
+  extra: {
+    appEnv,
+    apiUrl: process.env.API_URL || 'http://10.0.2.2:3000',
+    // Wallets show this to the user when the app asks to connect. Mobile Wallet Adapter
+    // needs an absolute https URI; replace it once the Wandapay domain is settled.
+    dappUri: process.env.DAPP_URI || 'https://wandapay.app',
+  },
+};
+
+export default config;
