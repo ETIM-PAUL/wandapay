@@ -6,13 +6,21 @@ import {
   type SolanaCluster,
 } from '@wandapay/shared';
 
+import type { CoinGeckoPlan, CoinGeckoSettings } from './coingecko/client';
+
 export interface Config {
   env: AppEnv;
   cluster: SolanaCluster;
   rpcUrl: string;
   port: number;
   version: string;
+  coingecko: CoinGeckoSettings & { websocket: boolean };
+  redisUrl?: string;
 }
+
+const PLANS: CoinGeckoPlan[] = ['keyless', 'demo', 'pro'];
+/** CoinGecko's documented limits: keyless about 5 a minute, Demo 100. Paid limits vary by plan. */
+const CALLS_PER_MINUTE: Record<CoinGeckoPlan, number> = { keyless: 5, demo: 100, pro: 250 };
 
 export function loadConfig(vars: Record<string, string | undefined>): Config {
   const env = parseAppEnv(vars.APP_ENV);
@@ -34,5 +42,34 @@ export function loadConfig(vars: Record<string, string | undefined>): Config {
     rpcUrl: vars.SOLANA_RPC_URL || PUBLIC_RPC_URL[cluster],
     port,
     version: vars.RENDER_GIT_COMMIT || 'local',
+    coingecko: loadCoinGecko(vars, env),
+    redisUrl: vars.REDIS_URL || undefined,
   };
+}
+
+function loadCoinGecko(vars: Record<string, string | undefined>, env: AppEnv): Config['coingecko'] {
+  const apiKey = vars.COINGECKO_API_KEY || undefined;
+  const plan = (vars.COINGECKO_PLAN || (apiKey ? 'demo' : 'keyless')) as CoinGeckoPlan;
+  if (!PLANS.includes(plan)) {
+    throw new Error(`COINGECKO_PLAN must be one of ${PLANS.join(', ')}, got "${plan}"`);
+  }
+  if (plan !== 'keyless' && !apiKey) {
+    throw new Error(`COINGECKO_API_KEY is required when COINGECKO_PLAN=${plan}`);
+  }
+  // Keyless calls are shared by IP address and not meant for production.
+  if (env === 'prod' && plan === 'keyless') {
+    throw new Error('COINGECKO_API_KEY is required when APP_ENV=prod');
+  }
+
+  const callsPerMinute = Number(vars.COINGECKO_CALLS_PER_MINUTE || CALLS_PER_MINUTE[plan]);
+  if (!Number.isInteger(callsPerMinute) || callsPerMinute < 1) {
+    throw new Error('COINGECKO_CALLS_PER_MINUTE must be a positive whole number');
+  }
+
+  const websocket = vars.COINGECKO_WEBSOCKET === 'true';
+  if (websocket && plan !== 'pro') {
+    throw new Error('COINGECKO_WEBSOCKET needs a paid plan: set COINGECKO_PLAN=pro');
+  }
+
+  return { plan, apiKey, callsPerMinute, websocket };
 }

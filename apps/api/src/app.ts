@@ -1,3 +1,4 @@
+import rateLimit from '@fastify/rate-limit';
 import {
   CURRENCY_HEADER,
   DEFAULT_CURRENCY,
@@ -6,7 +7,13 @@ import {
 } from '@wandapay/shared';
 import Fastify from 'fastify';
 
+import { type Cache, memoryCache } from './cache';
+import { createCoinGeckoClient } from './coingecko/client';
+import { createPriceService } from './coingecko/prices';
+import { createPriceStream } from './coingecko/stream';
+import { createUsage } from './coingecko/usage';
 import type { Config } from './config';
+import { priceRoutes } from './routes/prices';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -15,8 +22,43 @@ declare module 'fastify' {
   }
 }
 
-export function buildApp(config: Config, options: { logger?: boolean } = {}) {
-  const app = Fastify({ logger: options.logger ?? false });
+export interface AppOptions {
+  logger?: boolean;
+  cache?: Cache;
+  fetch?: typeof fetch;
+  /** Requests one phone may make each minute. */
+  requestsPerMinute?: number;
+}
+
+export function buildApp(config: Config, options: AppOptions = {}) {
+  // Trust one hop: Render puts a proxy in front, and the rate limit needs the caller's address.
+  const app = Fastify({
+    logger: options.logger ?? false,
+    trustProxy: (_address, hop) => hop === 0,
+  });
+  const cache = options.cache ?? memoryCache();
+  const usage = createUsage();
+  const client = createCoinGeckoClient({ ...config.coingecko, usage, fetch: options.fetch });
+
+  const stream =
+    config.coingecko.websocket && config.coingecko.apiKey
+      ? createPriceStream({
+          apiKey: config.coingecko.apiKey,
+          onPrice: (id, currency, data) => void prices.record(id, currency, data),
+          onError: (error) => app.log.warn(error, 'CoinGecko WebSocket'),
+        })
+      : undefined;
+  const prices = createPriceService({
+    client,
+    cache,
+    usage,
+    onRequested: stream && ((ids, currency) => stream.follow(ids, currency)),
+  });
+
+  app.addHook('onClose', async () => {
+    stream?.close();
+    await cache.close();
+  });
 
   app.decorateRequest('currency', DEFAULT_CURRENCY);
   app.addHook('onRequest', async (request, reply) => {
@@ -31,12 +73,20 @@ export function buildApp(config: Config, options: { logger?: boolean } = {}) {
     request.currency = currency;
   });
 
-  app.get('/health', (): HealthResponse => ({
-    status: 'ok',
-    env: config.env,
-    cluster: config.cluster,
-    version: config.version,
-  }));
+  // Routes go inside a plugin registered after the limiter, so the limit applies to them.
+  app.register(rateLimit, { max: options.requestsPerMinute ?? 120, timeWindow: 60_000 });
+  app.register(async (routes) => {
+    routes.get('/health', { config: { rateLimit: false } }, (): HealthResponse => ({
+      status: 'ok',
+      env: config.env,
+      cluster: config.cluster,
+      version: config.version,
+    }));
+
+    priceRoutes(routes, prices);
+
+    if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
+  });
 
   return app;
 }
