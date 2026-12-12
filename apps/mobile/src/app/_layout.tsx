@@ -1,0 +1,52 @@
+import { DarkTheme, ThemeProvider } from '@react-navigation/native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
+import { config } from '@/config';
+import { CurrencyProvider } from '@/features/currency/currency-provider';
+import { AppLockProvider } from '@/features/lock/app-lock-provider';
+import { LockGate } from '@/features/lock/lock-screen';
+import { solanaCluster, WalletProvider } from '@/features/wallet/wallet-provider';
+import { colors } from '@/theme';
+
+const queryClient = new QueryClient();
+const cluster = solanaCluster(config.cluster, config.rpcUrl);
+
+const navigationTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: colors.background,
+    card: colors.background,
+    border: colors.border,
+    primary: colors.accent,
+    text: colors.text,
+  },
+};
+
+export default function RootLayout() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <CurrencyProvider>
+        <WalletProvider cluster={cluster} identity={config.identity}>
+          <AppLockProvider>
+            <ThemeProvider value={navigationTheme}>
+              <LockGate>
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="onboarding" />
+                  <Stack.Screen
+                    name="scan"
+                    options={{ presentation: 'modal', headerShown: true, title: 'Scan' }}
+                  />
+                </Stack>
+              </LockGate>
+              <StatusBar style="light" />
+            </ThemeProvider>
+          </AppLockProvider>
+        </WalletProvider>
+      </CurrencyProvider>
+    </QueryClientProvider>
+  );
+}
