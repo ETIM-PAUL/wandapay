@@ -12,11 +12,13 @@ export interface CoinPrice {
   updatedAt: number | null;
   /** True when CoinGecko could not be reached and this is an older cached price. */
   stale: boolean;
+  /** True when converted with a separate exchange rate: show it with "≈". */
+  approximate: boolean;
 }
 
 export interface PricesResponse {
   currency: string;
-  /** Keyed by CoinGecko coin ID. IDs CoinGecko does not know are left out. */
+  /** Keyed by the CoinGecko coin ID or token address asked for. Unknown ones are left out. */
   prices: Record<string, CoinPrice>;
   attribution: typeof PRICE_ATTRIBUTION;
 }

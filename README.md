@@ -56,6 +56,15 @@ curl -H 'x-wandapay-currency: NGN' 'http://localhost:3000/v1/prices?ids=solana'
 - With a key, `/onchain/networks/solana/tokens/{address}` and `/onchain/search/pools` cover tokens CoinGecko does not list. Without one, only listed tokens resolve.
 - `node apps/api/scripts/check-tokens.mjs` checks 20 tokens against a running API.
 
+### Prices in local currency
+
+`GET /v1/prices?ids=&mints=` prices coins by CoinGecko ID and tokens by address, in the currency the app sends.
+
+- Listed tokens use `/simple/price`. With a key, unlisted ones use `/onchain/simple/networks/solana/token_price/{addresses}`, converted with `/exchange_rates`.
+- For currencies `/simple/supported_vs_currencies` lacks (GHS, KES, EGP, XOF), the US dollar price is converted with the public domain [currency-api](https://github.com/fawazahmed0/exchange-api) and marked approximate (≈).
+- With a paid plan, live prices stream over `CGSimplePrice` and `OnchainSimpleTokenPrice`.
+- `node apps/api/scripts/check-prices.mjs` checks that 20 tokens are priced, and fast from cache.
+
 Data by CoinGecko API.
 
 ## Environments

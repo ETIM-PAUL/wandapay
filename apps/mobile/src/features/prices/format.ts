@@ -13,6 +13,14 @@ export function formatMoney(amount: number, currency: string): string {
   return `${sign}${currencyOption(currency).symbol}${size.toLocaleString('en-US', options)}`;
 }
 
+/** A price in the user's currency, with "≈" when it came through a separate exchange rate. */
+export function formatPrice(
+  { price, approximate }: { price: number; approximate: boolean },
+  currency: string,
+): string {
+  return `${approximate ? '≈' : ''}${formatMoney(price, currency)}`;
+}
+
 /** "+1.1%" or "-3.0%". */
 export function formatChange(percent: number): string {
   return `${percent >= 0 ? '+' : ''}${percent.toFixed(1)}%`;

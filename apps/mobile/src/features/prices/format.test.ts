@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatChange, formatMoney } from './format';
+import { formatChange, formatMoney, formatPrice } from './format';
 
 describe('formatMoney', () => {
   it('drops decimals on big amounts', () => {
@@ -17,6 +17,13 @@ describe('formatMoney', () => {
 
   it('puts the sign before the symbol', () => {
     expect(formatMoney(-4500, 'NGN')).toBe('-₦4,500');
+  });
+});
+
+describe('formatPrice', () => {
+  it('marks converted prices', () => {
+    expect(formatPrice({ price: 12, approximate: true }, 'USD')).toBe('≈$12.00');
+    expect(formatPrice({ price: 12, approximate: false }, 'USD')).toBe('$12.00');
   });
 });
 

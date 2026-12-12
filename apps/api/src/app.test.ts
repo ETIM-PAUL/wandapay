@@ -75,7 +75,9 @@ describe('API', () => {
       expect(response.statusCode).toBe(200);
       expect(response.json()).toEqual({
         currency: 'NGN',
-        prices: { solana: { price: 78793, change24h: 1.2, updatedAt: 5, stale: false } },
+        prices: {
+          solana: { price: 78793, change24h: 1.2, updatedAt: 5, stale: false, approximate: false },
+        },
         attribution: 'Data by CoinGecko API',
       });
       expect(response.body).not.toContain('top-secret');

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { memoryCache } from '../cache';
 import { createCoinGeckoClient } from '../coingecko/client';
 import { createUsage } from '../coingecko/usage';
+import { createCoinList } from './coin-list';
 import { createTokenResolver, KeyRequiredError } from './resolver';
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
@@ -80,7 +81,9 @@ function setup({ onchain = true } = {}) {
     usage: createUsage(),
     fetch,
   });
-  const resolver = createTokenResolver({ client, cache: memoryCache(), onchain });
+  const cache = memoryCache();
+  const coinList = createCoinList(client, cache);
+  const resolver = createTokenResolver({ client, cache, coinList, onchain });
   const resolve = (text: string) => resolver.resolve(parseTokenInput(text)!);
   const calls = (part: string) =>
     fetch.mock.calls.filter(([input]) => String(input).includes(part)).length;

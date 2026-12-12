@@ -13,8 +13,11 @@ import { createPriceService } from './coingecko/prices';
 import { createPriceStream } from './coingecko/stream';
 import { createUsage } from './coingecko/usage';
 import type { Config } from './config';
+import { createFxRates } from './pricing/fx';
+import { createLocalPrices } from './pricing/local-price';
 import { priceRoutes } from './routes/prices';
 import { tokenRoutes } from './routes/tokens';
+import { createCoinList } from './tokens/coin-list';
 import { createTokenResolver } from './tokens/resolver';
 
 declare module 'fastify' {
@@ -46,7 +49,8 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     config.coingecko.websocket && config.coingecko.apiKey
       ? createPriceStream({
           apiKey: config.coingecko.apiKey,
-          onPrice: (id, currency, data) => void prices.record(id, currency, data),
+          onCoinPrice: (id, currency, data) => void prices.recordCoin(id, currency, data),
+          onTokenPrice: (mint, data) => void prices.recordToken(mint, data),
           onError: (error) => app.log.warn(error, 'CoinGecko WebSocket'),
         })
       : undefined;
@@ -54,14 +58,15 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     client,
     cache,
     usage,
-    onRequested: stream && ((ids, currency) => stream.follow(ids, currency)),
+    onCoins: stream && ((ids, currency) => stream.followCoins(ids, currency)),
+    onTokens: stream && ((mints) => stream.followTokens(mints)),
   });
 
-  const resolver = createTokenResolver({
-    client,
-    cache,
-    onchain: config.coingecko.plan !== 'keyless',
-  });
+  const onchain = config.coingecko.plan !== 'keyless';
+  const coinList = createCoinList(client, cache);
+  const resolver = createTokenResolver({ client, cache, coinList, onchain });
+  const fx = createFxRates({ cache, fetch: options.fetch });
+  const localPrices = createLocalPrices({ prices, fx, coinList, client, cache, onchain });
 
   app.addHook('onClose', async () => {
     stream?.close();
@@ -91,7 +96,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
       version: config.version,
     }));
 
-    priceRoutes(routes, prices);
+    priceRoutes(routes, localPrices);
     tokenRoutes(routes, resolver);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());

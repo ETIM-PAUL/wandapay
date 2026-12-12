@@ -27,7 +27,12 @@ async function fakeCoinGecko() {
         );
         return;
       }
-      seen.tokens.push((message as unknown as { data: string }).data);
+      const { data } = message as unknown as { data: string };
+      seen.tokens.push(data);
+      if (message.identifier.includes('Onchain')) {
+        socket.send(JSON.stringify({ c: 'G1', n: 'solana', ta: 'Mint1', p: 0.5, pp: -2, t: 8 }));
+        return;
+      }
       socket.send(JSON.stringify({ c: 'C1', i: 'solana', vs: 'ngn', p: 79_000, pp: 1.5, t: 7 }));
       // Drop the first connection, as a CoinGecko deployment would.
       if (seen.connections === 1) socket.close();
@@ -44,11 +49,12 @@ describe('price stream', () => {
     stream = createPriceStream({
       apiKey: 'test-key',
       url,
-      onPrice,
+      onCoinPrice: onPrice,
+      onTokenPrice: () => {},
       onError: () => {},
       minDelayMs: 5,
     });
-    stream.follow(['solana'], 'NGN');
+    stream.followCoins(['solana'], 'NGN');
 
     await vi.waitFor(() => expect(seen.connections).toBe(2));
     await vi.waitFor(() => expect(onPrice).toHaveBeenCalledTimes(2));
@@ -61,6 +67,32 @@ describe('price stream', () => {
     expect(JSON.parse(seen.tokens[0]!)).toEqual({
       coin_id: ['solana'],
       vs_currencies: ['ngn'],
+      action: 'set_tokens',
+    });
+  });
+
+  it('follows unlisted tokens on the onchain channel', async () => {
+    const { url, seen } = await fakeCoinGecko();
+    const onTokenPrice = vi.fn();
+    stream = createPriceStream({
+      apiKey: 'test-key',
+      url,
+      onCoinPrice: () => {},
+      onTokenPrice,
+      onError: () => {},
+      minDelayMs: 5,
+    });
+    stream.followTokens(['Mint1']);
+
+    await vi.waitFor(() =>
+      expect(onTokenPrice).toHaveBeenCalledWith('Mint1', {
+        price: 0.5,
+        change24h: -2,
+        updatedAt: 8,
+      }),
+    );
+    expect(JSON.parse(seen.tokens[0]!)).toEqual({
+      'network_id:token_addresses': ['solana:Mint1'],
       action: 'set_tokens',
     });
   });

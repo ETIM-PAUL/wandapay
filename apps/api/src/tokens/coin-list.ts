@@ -27,7 +27,11 @@ interface CoinListRow {
 /** New listings show up within this long. */
 export const COIN_LIST_TTL_SECONDS = 6 * 60 * 60;
 
-export function createCoinList(client: CoinGeckoClient, cache: Cache, now: () => number) {
+export function createCoinList(
+  client: CoinGeckoClient,
+  cache: Cache,
+  now: () => number = Date.now,
+) {
   let built: { list: SolanaCoinList; until: number } | undefined;
   let loading: Promise<SolanaCoinList> | undefined;
 
@@ -68,3 +72,5 @@ export function createCoinList(client: CoinGeckoClient, cache: Cache, now: () =>
     },
   };
 }
+
+export type CoinList = ReturnType<typeof createCoinList>;

@@ -8,7 +8,7 @@ import {
 
 import type { Cache } from '../cache';
 import { type CoinGeckoClient, CoinGeckoError } from '../coingecko/client';
-import { createCoinList, type ListedToken, type SolanaCoinList } from './coin-list';
+import type { CoinList, ListedToken, SolanaCoinList } from './coin-list';
 
 export const TOKEN_TTL_SECONDS = {
   /** Name, decimals and logo hardly ever change. */
@@ -68,14 +68,13 @@ interface CoinResponse {
 export interface TokenResolverOptions {
   client: CoinGeckoClient;
   cache: Cache;
+  coinList: CoinList;
   /** True with a demo or paid key: CoinGecko's onchain endpoints need one. */
   onchain: boolean;
-  now?: () => number;
 }
 
 export function createTokenResolver(options: TokenResolverOptions) {
-  const { client, cache, onchain, now = Date.now } = options;
-  const coinList = createCoinList(client, cache, now);
+  const { client, cache, coinList, onchain } = options;
 
   /** Null when CoinGecko knows no Solana token at this address. */
   async function byMint(mint: string, list: SolanaCoinList): Promise<TokenRecord | null> {
