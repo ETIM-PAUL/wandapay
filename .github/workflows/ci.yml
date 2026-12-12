@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Lint, types and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Build the API image
+        run: docker build -f apps/api/Dockerfile .
+
+  apk:
+    name: Android APK
+    needs: check
+    runs-on: ubuntu-latest
+    env:
+      # Pull requests build the staging app. Public values only.
+      APP_ENV: staging
+      API_URL: ${{ vars.STAGING_API_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+        working-directory: apps/mobile
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: apps/mobile/android/**/*.gradle*
+      # arm64 covers Seeker and current Android phones. Signed with the debug
+      # key, so this build is for testing only, not for the dApp Store.
+      - name: Build the APK
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+        working-directory: apps/mobile/android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wandapay-staging-${{ github.event.pull_request.head.sha || github.sha }}
+          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+  deploy-staging:
+    name: Deploy API to staging
+    needs: check
+    # Forks get no secrets, so they are skipped.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency:
+      group: deploy-staging
+    env:
+      HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      API_URL: ${{ vars.STAGING_API_URL }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Trigger the deploy
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK_URL is not set, so nothing was deployed."
+            exit 0
+          fi
+          curl --fail --silent --show-error --output /dev/null "$HOOK&ref=$SHA"
+      - name: Wait until staging serves this commit
+        if: env.HOOK != ''
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::warning::STAGING_API_URL is not set, so the deploy was not verified."
+            exit 0
+          fi
+          for _ in $(seq 60); do
+            if curl --fail --silent --max-time 10 "$API_URL/health" | grep -q "\"version\":\"$SHA\""; then
+              echo "Staging is serving $SHA"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Staging did not serve $SHA within 15 minutes."
+          exit 1

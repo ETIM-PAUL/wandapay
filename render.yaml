@@ -1,0 +1,28 @@
+# Render blueprint. Deploys are triggered by CI, not by pushes.
+services:
+  - type: web
+    name: wandapay-api-staging
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: SOLANA_RPC_URL
+        sync: false
+  - type: web
+    name: wandapay-api-prod
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: SOLANA_RPC_URL
+        sync: false

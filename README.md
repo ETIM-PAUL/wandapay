@@ -1,0 +1,56 @@
+# Wandapay
+
+Android app for Solana Seeker: discover, check, buy, watch and spend, priced in local currency.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `apps/mobile` | Expo (React Native) app |
+| `apps/api` | Node API; the only place API keys live |
+| `packages/shared` | Types and environment config used by both |
+
+## Run it
+
+Needs Node 22, and for Android builds, JDK 17 and the Android SDK.
+
+```sh
+npm install
+cp .env.example apps/api/.env
+npm run api                          # http://localhost:3000/health
+npm run android -w @wandapay/mobile  # builds and installs on a device or emulator
+npm run check                        # lint, format, types, tests
+```
+
+### Test the wallet without a real one
+
+The app connects through [Seeker Connect](https://github.com/solana-mobile/seeker-connect), which speaks Mobile Wallet Adapter. On an emulator, use fakewallet, Solana Mobile's test wallet:
+
+```sh
+gh release download '@solana-mobile/wallet-standard-mobile@0.7.2' -R solana-mobile/mobile-wallet-adapter -p fakewallet-v1-debug.apk
+adb install -r fakewallet-v1-debug.apk
+```
+
+Keep one wallet installed at a time: with two, Android shows a chooser and the connection times out.
+
+The mobile app's wallet layer comes from Solana Mobile's official [`expo-kit-minimal`](https://github.com/solana-mobile/templates/tree/main/mobile/expo-kit-minimal) template: its Seeker Connect provider, crypto polyfill, Metro setup and package set.
+
+## Environments
+
+| `APP_ENV` | Solana cluster | Android package |
+| --- | --- | --- |
+| `dev` | devnet | `com.wandapay.app.dev` |
+| `staging` | devnet | `com.wandapay.app.staging` |
+| `prod` | mainnet-beta | `com.wandapay.app` |
+
+## CI
+
+Every pull request runs the checks, builds a staging APK (download it from the run's artifacts) and deploys the API to staging.
+
+One-time setup:
+
+1. In Render, create a Blueprint from this repo (`render.yaml`). Set `SOLANA_RPC_URL` when asked.
+2. In GitHub, create an environment called `staging` with the secret `RENDER_DEPLOY_HOOK_URL` (the staging service's deploy hook).
+3. Add the repository variable `STAGING_API_URL` (the staging service's URL, no trailing slash).
+
+Secrets live in GitHub environment secrets and Render environment variables, never in the repo or the APK.
