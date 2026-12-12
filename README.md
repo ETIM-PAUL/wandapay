@@ -35,6 +35,21 @@ Keep one wallet installed at a time: with two, Android shows a chooser and the c
 
 The mobile app's wallet layer comes from Solana Mobile's official [`expo-kit-minimal`](https://github.com/solana-mobile/templates/tree/main/mobile/expo-kit-minimal) template: its Seeker Connect provider, crypto polyfill, Metro setup and package set.
 
+## How CoinGecko API is used
+
+The API server is the only place the CoinGecko key lives. The app asks it for prices in the user's currency:
+
+```sh
+curl -H 'x-wandapay-currency: NGN' 'http://localhost:3000/v1/prices?ids=solana'
+```
+
+- `/simple/price` and `/simple/supported_vs_currencies`, cached and shared between users (prices for 60 seconds).
+- A rate limit guard keeps calls within the plan, and the last price is served, marked stale, if CoinGecko can't be reached.
+- With a paid plan, `COINGECKO_WEBSOCKET=true` streams live prices from the `CGSimplePrice` channel.
+- `GET /v1/usage` counts calls and cache hits (not in production).
+
+Data by CoinGecko API.
+
 ## Environments
 
 | `APP_ENV` | Solana cluster | Android package |

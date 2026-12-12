@@ -41,6 +41,8 @@ const config: ExpoConfig = {
       { image: './assets/splash-icon.png', imageWidth: 200, backgroundColor: BACKGROUND },
     ],
     'react-native-quick-crypto',
+    // The dev build talks to the API on your computer over plain http. Other builds use https only.
+    ['expo-build-properties', { android: { usesCleartextTraffic: appEnv === 'dev' } }],
   ],
   extra: {
     appEnv,

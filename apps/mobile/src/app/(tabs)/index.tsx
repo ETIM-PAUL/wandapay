@@ -11,6 +11,7 @@ import { useApi } from '@/features/api/use-api';
 import { currencyOption } from '@/features/currency/currencies';
 import { useCurrency } from '@/features/currency/currency-provider';
 import { useAppLock } from '@/features/lock/app-lock-provider';
+import { SolPriceCard } from '@/features/prices/sol-price-card';
 import { describeWalletError, shortAddress } from '@/features/wallet/wallet-errors';
 import { useWallet } from '@/features/wallet/wallet-provider';
 import { colors, space } from '@/theme';
@@ -44,6 +45,7 @@ export default function Home() {
         </Card>
       )}
 
+      <SolPriceCard />
       <WalletCard />
       {config.env !== 'prod' && <DevFooter />}
     </Screen>

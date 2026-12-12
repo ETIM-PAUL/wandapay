@@ -13,6 +13,12 @@ services:
         value: staging
       - key: SOLANA_RPC_URL
         sync: false
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: COINGECKO_PLAN
+        sync: false
+      - key: REDIS_URL
+        sync: false
   - type: web
     name: wandapay-api-prod
     runtime: docker
@@ -25,4 +31,10 @@ services:
       - key: APP_ENV
         value: prod
       - key: SOLANA_RPC_URL
+        sync: false
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: COINGECKO_PLAN
+        sync: false
+      - key: REDIS_URL
         sync: false
