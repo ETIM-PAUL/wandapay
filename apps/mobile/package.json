@@ -13,6 +13,7 @@
     "@wallet-ui/react-native-kit": "^4.4.2",
     "@wandapay/shared": "*",
     "expo": "~58.1.3",
+    "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.23",
     "expo-linking": "~58.0.17",
