@@ -14,6 +14,8 @@ import { createPriceStream } from './coingecko/stream';
 import { createUsage } from './coingecko/usage';
 import type { Config } from './config';
 import { priceRoutes } from './routes/prices';
+import { tokenRoutes } from './routes/tokens';
+import { createTokenResolver } from './tokens/resolver';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -55,6 +57,12 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     onRequested: stream && ((ids, currency) => stream.follow(ids, currency)),
   });
 
+  const resolver = createTokenResolver({
+    client,
+    cache,
+    onchain: config.coingecko.plan !== 'keyless',
+  });
+
   app.addHook('onClose', async () => {
     stream?.close();
     await cache.close();
@@ -84,6 +92,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     }));
 
     priceRoutes(routes, prices);
+    tokenRoutes(routes, resolver);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
   });

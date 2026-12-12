@@ -48,6 +48,14 @@ curl -H 'x-wandapay-currency: NGN' 'http://localhost:3000/v1/prices?ids=solana'
 - With a paid plan, `COINGECKO_WEBSOCKET=true` streams live prices from the `CGSimplePrice` channel.
 - `GET /v1/usage` counts calls and cache hits (not in production).
 
+### Finding tokens
+
+`GET /v1/tokens/resolve?q=` turns a token address, ticker, CoinGecko ID, token link or Solana Pay QR payload into one record: address, name, symbol, decimals, logo and CoinGecko ID.
+
+- `/coins/list` with platforms maps CoinGecko coins to Solana addresses. `/search` ranks coins that share a ticker.
+- With a key, `/onchain/networks/solana/tokens/{address}` and `/onchain/search/pools` cover tokens CoinGecko does not list. Without one, only listed tokens resolve.
+- `node apps/api/scripts/check-tokens.mjs` checks 20 tokens against a running API.
+
 Data by CoinGecko API.
 
 ## Environments

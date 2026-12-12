@@ -11,9 +11,10 @@ export interface CoinGeckoSettings {
 
 /**
  * `throttled`: our guard or CoinGecko's limit said no. `unsupported`: CoinGecko rejected the
- * request. `unavailable`: CoinGecko could not be reached or answered with an error.
+ * request. `notFound`: CoinGecko has no such record. `unavailable`: CoinGecko could not be reached
+ * or answered with an error.
  */
-export type CoinGeckoErrorKind = 'throttled' | 'unsupported' | 'unavailable';
+export type CoinGeckoErrorKind = 'throttled' | 'unsupported' | 'notFound' | 'unavailable';
 
 export class CoinGeckoError extends Error {
   constructor(
@@ -85,7 +86,12 @@ export function createCoinGeckoClient(options: CoinGeckoClientOptions) {
       }
       if (!response.ok) {
         usage.add('upstreamErrors');
-        const kind = response.status === 400 ? 'unsupported' : 'unavailable';
+        const kind =
+          response.status === 400
+            ? 'unsupported'
+            : response.status === 404
+              ? 'notFound'
+              : 'unavailable';
         throw new CoinGeckoError(kind, `CoinGecko answered ${response.status}`);
       }
       try {
