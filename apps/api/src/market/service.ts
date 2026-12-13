@@ -108,7 +108,8 @@ export function createMarketService(options: MarketServiceOptions) {
       try {
         const response = await client.get<{ data: PoolRow[] }>(
           `/onchain/networks/solana/tokens/${mint}/pools`,
-          { sort: 'h24_volume_usd_liquidity_desc' },
+          // By trades, not by size: a big token's largest "pools" are often all fakes.
+          { sort: 'h24_tx_count_desc' },
         );
         rows = response.data.filter((row) => isExitPool(row.relationships, mint));
       } catch (error) {

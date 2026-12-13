@@ -74,6 +74,16 @@ curl -H 'x-wandapay-currency: NGN' 'http://localhost:3000/v1/prices?ids=solana'
 - `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}`
 - With a key, `node apps/api/scripts/check-market.mjs` checks the summary for 20 tokens.
 
+### Safety verdict
+
+`GET /v1/tokens/{address}/safety` answers safe, caution or risky with up to five plain reasons. It is a guide, not financial advice.
+
+- CoinGecko `/onchain/networks/solana/tokens/{address}/info` (holder concentration, honeypot flag) and the liquidity, pool age and sell pressure above.
+- What the creator can still do (mint more, freeze, seize, tax transfers) is read from the mint account on Solana mainnet.
+- A token with a CoinGecko market value of $20M or more (`/coins/markets`) counts as established: powers its creator kept and recent selling weigh less.
+- A Jupiter quote buys and sells back $100 (or `?usd=`) to see how much would be lost. Nothing is traded.
+- `node apps/api/scripts/check-safety.mjs` checks 31 labelled tokens.
+
 Data by CoinGecko API.
 
 ## Environments

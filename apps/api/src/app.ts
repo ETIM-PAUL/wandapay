@@ -18,6 +18,10 @@ import { createFxRates } from './pricing/fx';
 import { createLocalPrices } from './pricing/local-price';
 import { marketRoutes } from './routes/market';
 import { priceRoutes } from './routes/prices';
+import { safetyRoutes } from './routes/safety';
+import { createMintReader } from './safety/chain';
+import { createSafetyService } from './safety/service';
+import { createSwapTester } from './safety/swap';
 import { tokenRoutes } from './routes/tokens';
 import { createCoinList } from './tokens/coin-list';
 import { createTokenResolver } from './tokens/resolver';
@@ -71,6 +75,15 @@ export function buildApp(config: Config, options: AppOptions = {}) {
   const localPrices = createLocalPrices({ prices, fx, coinList, client, cache, onchain });
 
   const market = createMarketService({ client, cache, onchain });
+  const safety = createSafetyService({
+    client,
+    cache,
+    coinList,
+    market,
+    readMint: createMintReader(config.mainnetRpcUrl, options.fetch),
+    testSwap: createSwapTester({ apiKey: config.jupiterApiKey, fetch: options.fetch }),
+    onchain,
+  });
 
   app.addHook('onClose', async () => {
     stream?.close();
@@ -103,6 +116,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     priceRoutes(routes, localPrices);
     tokenRoutes(routes, resolver);
     marketRoutes(routes, market, localPrices);
+    safetyRoutes(routes, safety, localPrices);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
   });

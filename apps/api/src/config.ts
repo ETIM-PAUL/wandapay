@@ -12,6 +12,9 @@ export interface Config {
   env: AppEnv;
   cluster: SolanaCluster;
   rpcUrl: string;
+  /** Token safety is read from mainnet, whatever cluster the wallet uses. */
+  mainnetRpcUrl: string;
+  jupiterApiKey?: string;
   port: number;
   version: string;
   coingecko: CoinGeckoSettings & { websocket: boolean };
@@ -36,10 +39,16 @@ export function loadConfig(vars: Record<string, string | undefined>): Config {
     throw new Error(`PORT must be a port number, got "${vars.PORT}"`);
   }
 
+  const rpcUrl = vars.SOLANA_RPC_URL || PUBLIC_RPC_URL[cluster];
+
   return {
     env,
     cluster,
-    rpcUrl: vars.SOLANA_RPC_URL || PUBLIC_RPC_URL[cluster],
+    rpcUrl,
+    mainnetRpcUrl:
+      vars.MAINNET_RPC_URL ||
+      (cluster === 'mainnet-beta' ? rpcUrl : PUBLIC_RPC_URL['mainnet-beta']),
+    jupiterApiKey: vars.JUPITER_API_KEY || undefined,
     port,
     version: vars.RENDER_GIT_COMMIT || 'local',
     coingecko: loadCoinGecko(vars, env),
