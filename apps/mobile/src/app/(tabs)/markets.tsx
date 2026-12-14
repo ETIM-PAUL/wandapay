@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { useCallback } from 'react';
+import { Text } from 'react-native';
 
-import { Screen } from '@/components/screen';
+import { Button } from '@/components/button';
+import { Card, Screen, text } from '@/components/screen';
 import { TokenSearch } from '@/features/token/search';
 
 export default function Markets() {
@@ -13,6 +15,11 @@ export default function Markets() {
   return (
     <Screen>
       <TokenSearch onOpen={openToken} />
+      <Card>
+        <Text style={text.heading}>Stocks and real assets</Text>
+        <Text style={text.muted}>Tokenized shares, funds, treasuries and gold on Solana.</Text>
+        <Button title="See them" variant="secondary" onPress={() => router.push('/rwa')} />
+      </Card>
     </Screen>
   );
 }

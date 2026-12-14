@@ -18,8 +18,10 @@ import { createFxRates } from './pricing/fx';
 import { createLocalPrices } from './pricing/local-price';
 import { marketRoutes } from './routes/market';
 import { priceRoutes } from './routes/prices';
+import { rwaRoutes } from './routes/rwa';
 import { safetyRoutes } from './routes/safety';
 import { walletRoutes } from './routes/wallet';
+import { createRwaService } from './rwa/service';
 import { createMintReader } from './safety/chain';
 import { createSafetyService } from './safety/service';
 import { createSwapTester } from './safety/swap';
@@ -91,6 +93,8 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     onchain,
   });
 
+  const rwa = createRwaService({ client, cache, onchain });
+
   const wallets = createWalletService({
     rpc: createRpc(config.mainnetRpcUrl, options.fetch),
     client,
@@ -135,6 +139,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     marketRoutes(routes, market, localPrices);
     safetyRoutes(routes, safety, localPrices);
     walletRoutes(routes, wallets, localPrices);
+    rwaRoutes(routes, rwa, localPrices);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
   });

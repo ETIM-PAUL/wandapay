@@ -103,6 +103,7 @@ Data by CoinGecko API.
 - **Token page**: price, safety verdict, price chart and liquidity in your currency. Setting an alert and buying are not built yet.
 - **Markets**: search Solana tokens by name or ticker, or paste an address or link. `node apps/api/scripts/check-token-page.mjs` checks that 50 tokens open a full page (needs a CoinGecko key).
 - **Home-screen widget**, small or wide: spendable balance (SOL and dollar coins), total, top mover and a Scan button. Android refreshes it about every 30 minutes. Amounts can be hidden from Home. The widget is native code, so rebuild the app after pulling it.
+- **Stocks and real assets** (from Markets): tokenized shares, funds, treasuries and gold with a Solana token, each token's liquidity and how far it is from the average of all tokens tracking the same asset. CoinGecko gives no stock exchange price, so that is not compared.
 - Paying from a scanned Solana Pay request, and reading price tags, are not built yet.
 
 On the emulator, open a token directly with `adb shell am start -a android.intent.action.VIEW -d wandapay-dev://token/<address>`.

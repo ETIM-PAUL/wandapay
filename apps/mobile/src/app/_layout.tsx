@@ -49,6 +49,7 @@ export default function RootLayout() {
                     name="scan"
                     options={{ presentation: 'modal', headerShown: true, title: 'Scan' }}
                   />
+                  <Stack.Screen name="rwa" options={{ headerShown: true, title: 'Real assets' }} />
                   <Stack.Screen
                     name="token/[mint]"
                     options={{ headerShown: true, title: 'Token' }}
