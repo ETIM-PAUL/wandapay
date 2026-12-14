@@ -2,6 +2,13 @@
 
 import type { CurrencyRate } from './market';
 
+/** Dollar coins: a trade against one states its own value, and they are cash, not positions. */
+export const STABLECOINS = new Set([
+  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
+  'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
+  '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo', // PYUSD
+]);
+
 export interface Holding {
   /** Token address; the wrapped SOL address stands for SOL itself. */
   mint: string;

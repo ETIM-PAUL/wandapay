@@ -247,8 +247,8 @@ export function createWalletService(options: WalletServiceOptions) {
   }
 
   return {
-    /** Holdings with their value, and profit and loss. */
-    async portfolio(wallet: string) {
+    /** Holdings with their value, and profit and loss unless `withPnl` is off. */
+    async portfolio(wallet: string, { withPnl = true } = {}) {
       const held = await balances(wallet);
       const mints = Object.keys(held);
       const [priced, known] = await Promise.all([quotes(mints), names(mints)]);
@@ -268,10 +268,15 @@ export function createWalletService(options: WalletServiceOptions) {
         })
         .sort((a, b) => (b.valueUsd ?? -1) - (a.valueUsd ?? -1));
 
-      const official = await fromApi(`wallet:pnl:${wallet}`, (walletApi) => walletApi.pnl(wallet));
-      const pnl: WalletPnl | null = official
-        ? { source: 'coingecko', complete: true, ...official }
-        : await chainPnl(wallet, held);
+      let pnl: WalletPnl | null = null;
+      if (withPnl) {
+        const official = await fromApi(`wallet:pnl:${wallet}`, (walletApi) =>
+          walletApi.pnl(wallet),
+        );
+        pnl = official
+          ? { source: 'coingecko', complete: true, ...official }
+          : await chainPnl(wallet, held);
+      }
 
       return {
         totalValueUsd: holdings.reduce((sum, h) => sum + (h.valueUsd ?? 0), 0),

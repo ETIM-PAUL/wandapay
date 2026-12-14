@@ -49,6 +49,34 @@ const config: ExpoConfig = {
         recordAudioAndroid: false,
       },
     ],
+    // The home-screen widget, in two sizes. Android refreshes it every half hour at most.
+    [
+      'react-native-android-widget',
+      {
+        widgets: [
+          {
+            name: 'BalanceSmall',
+            label: `${variant.name} small`,
+            description: 'Spendable balance and Scan',
+            minWidth: '110dp',
+            minHeight: '110dp',
+            targetCellWidth: 2,
+            targetCellHeight: 2,
+            updatePeriodMillis: 30 * 60 * 1000,
+          },
+          {
+            name: 'BalanceLarge',
+            label: `${variant.name} wide`,
+            description: 'Spendable balance, total, top mover and Scan',
+            minWidth: '250dp',
+            minHeight: '110dp',
+            targetCellWidth: 4,
+            targetCellHeight: 2,
+            updatePeriodMillis: 30 * 60 * 1000,
+          },
+        ],
+      },
+    ],
     // The dev build talks to the API on your computer over plain http. Other builds use https only.
     ['expo-build-properties', { android: { usesCleartextTraffic: appEnv === 'dev' } }],
   ],

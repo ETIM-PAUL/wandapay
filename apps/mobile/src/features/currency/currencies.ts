@@ -1,5 +1,8 @@
 import { DEFAULT_CURRENCY, normalizeCurrencyCode } from '@wandapay/shared';
 
+/** Where the confirmed currency is saved. */
+export const CURRENCY_STORAGE_KEY = 'wandapay.currency';
+
 export type SignalSource = 'sim' | 'network' | 'region';
 
 /** One hint about where the phone is, from the DeviceCountry native module. */

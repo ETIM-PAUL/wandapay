@@ -143,6 +143,13 @@ describe('wallet routes', () => {
     expect(calls.filter((call) => call === 'getTransaction')).toHaveLength(3);
   });
 
+  it('skips the history when only balances are wanted', async () => {
+    const { app, calls } = world();
+    const { body } = await get(app, `/v1/wallets/${WALLET}?pnl=0`);
+    expect(body).toMatchObject({ totalValueUsd: 250, pnl: null });
+    expect(calls).not.toContain('getSignaturesForAddress');
+  });
+
   it('rejects something that is not an address', async () => {
     const { app } = world();
     expect((await get(app, '/v1/wallets/hello')).status).toBe(400);

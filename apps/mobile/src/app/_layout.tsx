@@ -8,6 +8,7 @@ import { CurrencyProvider } from '@/features/currency/currency-provider';
 import { AppLockProvider } from '@/features/lock/app-lock-provider';
 import { LockGate } from '@/features/lock/lock-screen';
 import { solanaCluster, WalletProvider } from '@/features/wallet/wallet-provider';
+import { WidgetSync } from '@/features/widget/widget-sync';
 import { colors } from '@/theme';
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <CurrencyProvider>
         <WalletProvider cluster={cluster} identity={config.identity}>
+          <WidgetSync />
           <AppLockProvider>
             <ThemeProvider value={navigationTheme}>
               <LockGate>

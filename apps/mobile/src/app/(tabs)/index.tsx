@@ -15,6 +15,7 @@ import { PortfolioCards } from '@/features/portfolio/portfolio-cards';
 import { SolPriceCard } from '@/features/prices/sol-price-card';
 import { describeWalletError, shortAddress } from '@/features/wallet/wallet-errors';
 import { useWallet } from '@/features/wallet/wallet-provider';
+import { WidgetCard } from '@/features/widget/widget-card';
 import { colors, space } from '@/theme';
 
 export default function Home() {
@@ -49,6 +50,7 @@ export default function Home() {
 
       {account && <PortfolioCards key={account.address} address={account.address} />}
       <SolPriceCard />
+      {account && <WidgetCard />}
       <WalletCard />
       {config.env !== 'prod' && <DevFooter />}
     </Screen>

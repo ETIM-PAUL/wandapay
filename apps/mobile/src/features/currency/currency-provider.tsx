@@ -10,10 +10,8 @@ import {
   useState,
 } from 'react';
 
-import { type CurrencyGuess, guessCurrency } from './currencies';
+import { CURRENCY_STORAGE_KEY, type CurrencyGuess, guessCurrency } from './currencies';
 import { readCountrySignals } from './device-country';
-
-const STORAGE_KEY = 'wandapay.currency';
 
 interface CurrencyContextValue {
   /** False until the saved choice has been read. */
@@ -39,7 +37,7 @@ export function CurrencyProvider({ children }: PropsWithChildren) {
   const guess = useMemo(() => guessCurrency(readCountrySignals()), []);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
+    AsyncStorage.getItem(CURRENCY_STORAGE_KEY)
       .then((saved) => setCurrencyState(normalizeCurrencyCode(saved) ?? null))
       .catch((error: unknown) => console.warn('Could not read the saved currency', error))
       .finally(() => setReady(true));
@@ -48,7 +46,7 @@ export function CurrencyProvider({ children }: PropsWithChildren) {
   const setCurrency = useCallback(async (code: string) => {
     const normalized = normalizeCurrencyCode(code);
     if (!normalized) throw new Error(`Not a currency code: ${code}`);
-    await AsyncStorage.setItem(STORAGE_KEY, normalized);
+    await AsyncStorage.setItem(CURRENCY_STORAGE_KEY, normalized);
     setCurrencyState(normalized);
   }, []);
 

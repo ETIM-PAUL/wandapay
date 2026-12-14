@@ -15,16 +15,20 @@ import type { WalletService } from '../wallet/service';
 type WalletRequest = FastifyRequest<{ Params: { address: string } }>;
 
 export function walletRoutes(app: FastifyInstance, wallets: WalletService, prices: LocalPrices) {
-  app.get<{ Params: { address: string } }>('/v1/wallets/:address', (request, reply) =>
-    answer(request, reply, prices, async (address, rate) => {
-      const response: WalletResponse = {
-        ...rate,
-        address,
-        ...(await wallets.portfolio(address)),
-        attribution: PRICE_ATTRIBUTION,
-      };
-      return response;
-    }),
+  // `?pnl=0` skips the history, for callers such as the widget that only need balances.
+  app.get<{ Params: { address: string }; Querystring: { pnl?: string } }>(
+    '/v1/wallets/:address',
+    (request, reply) =>
+      answer(request, reply, prices, async (address, rate) => {
+        const withPnl = request.query.pnl !== '0';
+        const response: WalletResponse = {
+          ...rate,
+          address,
+          ...(await wallets.portfolio(address, { withPnl })),
+          attribution: PRICE_ATTRIBUTION,
+        };
+        return response;
+      }),
   );
 
   app.get<{ Params: { address: string } }>('/v1/wallets/:address/trades', (request, reply) =>

@@ -1,13 +1,6 @@
-import { SOL_MINT, type TokenPnl } from '@wandapay/shared';
+import { SOL_MINT, STABLECOINS, type TokenPnl } from '@wandapay/shared';
 
 import type { Movement } from './chain';
-
-/** Dollar coins: a trade against one states its own value, and they are cash, not positions. */
-export const STABLECOINS = new Set([
-  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
-  'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
-  '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo', // PYUSD
-]);
 
 interface Side {
   mint: string;
