@@ -19,12 +19,16 @@ import { createLocalPrices } from './pricing/local-price';
 import { marketRoutes } from './routes/market';
 import { priceRoutes } from './routes/prices';
 import { safetyRoutes } from './routes/safety';
+import { walletRoutes } from './routes/wallet';
 import { createMintReader } from './safety/chain';
 import { createSafetyService } from './safety/service';
 import { createSwapTester } from './safety/swap';
 import { tokenRoutes } from './routes/tokens';
 import { createCoinList } from './tokens/coin-list';
 import { createTokenResolver } from './tokens/resolver';
+import { createWalletApi } from './wallet/coingecko';
+import { createRpc } from './wallet/rpc';
+import { createWalletService } from './wallet/service';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -39,6 +43,8 @@ export interface AppOptions {
   fetch?: typeof fetch;
   /** Requests one phone may make each minute. */
   requestsPerMinute?: number;
+  /** Pauses between retries. */
+  wait?: (ms: number) => Promise<unknown>;
 }
 
 export function buildApp(config: Config, options: AppOptions = {}) {
@@ -85,6 +91,17 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     onchain,
   });
 
+  const wallets = createWalletService({
+    rpc: createRpc(config.mainnetRpcUrl, options.fetch),
+    client,
+    cache,
+    coinList,
+    prices: localPrices,
+    api: config.coingecko.plan === 'pro' ? createWalletApi(client) : undefined,
+    onchain,
+    wait: options.wait,
+  });
+
   app.addHook('onClose', async () => {
     stream?.close();
     await cache.close();
@@ -117,6 +134,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     tokenRoutes(routes, resolver);
     marketRoutes(routes, market, localPrices);
     safetyRoutes(routes, safety, localPrices);
+    walletRoutes(routes, wallets, localPrices);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
   });

@@ -84,6 +84,16 @@ curl -H 'x-wandapay-currency: NGN' 'http://localhost:3000/v1/prices?ids=solana'
 - A Jupiter quote buys and sells back $100 (or `?usd=`) to see how much would be lost. Nothing is traded.
 - `node apps/api/scripts/check-safety.mjs` checks 31 labelled tokens.
 
+### Wallet data
+
+`GET /v1/wallets/{address}` gives what a wallet holds, what it is worth in the user's currency, and profit and loss per token. `GET /v1/wallets/{address}/trades` lists its recent trades.
+
+- Balances come from the Solana node in `MAINNET_RPC_URL` (a Helius URL works as it is).
+- With an Analyst plan or above, profit, loss and trades come from CoinGecko: `/onchain/wallets/{address}/pnl` and `/onchain/networks/solana/wallets/{address}/trades` (last 30 days).
+- Without one, they are worked out from the wallet's 200 newest transactions at average cost. Trades against SOL are valued with `/coins/solana/market_chart` (hourly), trades against dollar coins at face value, and other swaps are left unpriced. Tokens that arrived without a trade have no known cost and are marked `partial`.
+- History builds up over several requests when the node is slow, and `complete` stays false until it is all in.
+- `node apps/api/scripts/check-wallet.mjs <wallet>` compares holdings with the node and lists trades to check by hand.
+
 Data by CoinGecko API.
 
 ## Environments
