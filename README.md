@@ -100,7 +100,8 @@ Data by CoinGecko API.
 
 - **Home**, once a wallet is connected: total balance in your currency, the price-driven change over 24 hours, profit from sales and on what you hold, today's biggest moves and trades, and each token (tap one for its page). Balances are always read from mainnet. Alerts are not built yet.
 - **Scan** (top right of every tab) reads a QR code with the camera, or takes a pasted address, ticker or token link, and opens the token.
-- **Token page**: price, safety verdict, price chart and liquidity in your currency. Markets has the same search box.
+- **Token page**: price, safety verdict, price chart and liquidity in your currency. Setting an alert and buying are not built yet.
+- **Markets**: search Solana tokens by name or ticker, or paste an address or link. `node apps/api/scripts/check-token-page.mjs` checks that 50 tokens open a full page (needs a CoinGecko key).
 - **Home-screen widget**, small or wide: spendable balance (SOL and dollar coins), total, top mover and a Scan button. Android refreshes it about every 30 minutes. Amounts can be hidden from Home. The widget is native code, so rebuild the app after pulling it.
 - Paying from a scanned Solana Pay request, and reading price tags, are not built yet.
 

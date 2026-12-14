@@ -26,6 +26,12 @@ export interface ResolveResponse {
   attribution: string;
 }
 
+export interface SearchResponse {
+  /** Tokens on Solana that match, the biggest first. */
+  results: TokenMatch[];
+  attribution: string;
+}
+
 /**
  * What a typed, pasted or scanned string refers to.
  * `symbol` is a ticker written as "$BONK"; `word` could be a ticker or a CoinGecko ID.

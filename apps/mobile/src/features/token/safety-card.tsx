@@ -47,6 +47,8 @@ export function SafetyCard({ mint }: { mint: string }) {
 function Verdict({ safety }: { safety: SafetyResponse }) {
   const verdict = VERDICTS[safety.verdict];
   const { lossPercent } = safety.swap;
+  // A large loss is already one of the reasons, so it isn't said twice.
+  const lossSaid = safety.reasons.some((reason) => reason.text.includes('straight back'));
 
   return (
     <View style={[styles.card, { borderColor: verdict.color }]} testID="safety-verdict">
@@ -58,7 +60,7 @@ function Verdict({ safety }: { safety: SafetyResponse }) {
           <Text style={[text.body, styles.reasonText]}>{reason.text}</Text>
         </View>
       ))}
-      {lossPercent !== null && (
+      {lossPercent !== null && !lossSaid && (
         // The test runs at a fixed dollar size, which would only confuse in another currency.
         <Text style={text.muted}>
           A test purchase sold straight back would lose {lossPercent.toFixed(1)}%.

@@ -96,7 +96,7 @@ function setup({ onchain = true } = {}) {
   const resolve = (text: string) => resolver.resolve(parseTokenInput(text)!);
   const calls = (part: string) =>
     fetch.mock.calls.filter(([input]) => String(input).includes(part)).length;
-  return { resolve, calls };
+  return { resolve, calls, search: resolver.search };
 }
 
 describe('token resolver', () => {
@@ -122,6 +122,22 @@ describe('token resolver', () => {
     expect(found?.alternatives).toEqual([
       { mint: FAKE_BONK, symbol: 'BONK', name: 'bonk-copy', coinId: 'bonk-copy' },
     ]);
+  });
+
+  it('searches listed coins in CoinGecko’s order, then unlisted tokens by liquidity', async () => {
+    const { search } = setup();
+    expect((await search('NE')).map(({ mint }) => mint)).toEqual([
+      BONK,
+      FAKE_BONK,
+      NEW_TOKEN,
+      THIN_COPY,
+    ]);
+  });
+
+  it('searches listed coins only without a key', async () => {
+    const { search, calls } = setup({ onchain: false });
+    expect((await search('bonk')).map(({ mint }) => mint)).toEqual([BONK, FAKE_BONK]);
+    expect(calls('/search/pools')).toBe(0);
   });
 
   it('answers SOL without asking CoinGecko', async () => {

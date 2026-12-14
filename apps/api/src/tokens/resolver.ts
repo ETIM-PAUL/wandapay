@@ -20,6 +20,7 @@ export const TOKEN_TTL_SECONDS = {
 };
 
 const MAX_ALTERNATIVES = 5;
+const MAX_RESULTS = 15;
 
 const SOL: TokenRecord = {
   mint: SOL_MINT,
@@ -171,11 +172,14 @@ export function createTokenResolver(options: TokenResolverOptions) {
     return matches.sort((a, b) => rank(a) - rank(b));
   }
 
-  /** Unlisted tokens with this ticker, the one with the most money in its pools first. */
-  async function poolMatches(symbol: string): Promise<TokenMatch[]> {
+  /** Unlisted tokens that fit, the one with the most money in its pools first. */
+  async function poolMatches(
+    query: string,
+    fits: (token: OnchainTokenAttributes) => boolean,
+  ): Promise<TokenMatch[]> {
     if (!onchain) throw new KeyRequiredError();
     const response = await client.get<PoolSearchResponse>('/onchain/search/pools', {
-      query: symbol,
+      query,
       network: 'solana',
       include: 'base_token',
     });
@@ -188,7 +192,7 @@ export function createTokenResolver(options: TokenResolverOptions) {
     for (const pool of response.data ?? []) {
       const id = pool.relationships.base_token.data.id;
       const token = tokens.get(id);
-      if (token?.symbol.toLowerCase() !== symbol) continue;
+      if (!token || !fits(token)) continue;
       // A made-up pair could otherwise put a copycat at the top.
       if (!isExitPool(pool.relationships, token.address)) continue;
       liquidity.set(id, (liquidity.get(id) ?? 0) + Number(pool.attributes.reserve_in_usd ?? 0));
@@ -206,7 +210,41 @@ export function createTokenResolver(options: TokenResolverOptions) {
       });
   }
 
+  /** The unlisted tokens with exactly this ticker. */
+  const byTicker = (symbol: string) =>
+    poolMatches(symbol, (token) => token.symbol.toLowerCase() === symbol);
+
   return {
+    /** Tokens whose name or ticker matches what is being typed. */
+    async search(raw: string): Promise<TokenMatch[]> {
+      const query = raw.trim().toLowerCase();
+      const list = await coinList.get();
+      // CoinGecko's search matches names and tickers and puts the biggest first.
+      const listed = (await searchRanking(query)).flatMap((id): TokenMatch[] => {
+        if (id === SOL_COIN_ID) return [SOL];
+        const found = list.byId.get(id);
+        return found ? [{ ...found, symbol: found.symbol.toUpperCase() }] : [];
+      });
+
+      let unlisted: TokenMatch[] = [];
+      if (onchain && listed.length < MAX_RESULTS) {
+        try {
+          unlisted = await poolMatches(query, (token) =>
+            [token.symbol, token.name].some((text) => text.toLowerCase().startsWith(query)),
+          );
+        } catch (error) {
+          // The listed results are still worth showing.
+          if (!(error instanceof CoinGeckoError) || listed.length === 0) throw error;
+        }
+      }
+
+      const seen = new Set<string>();
+      return [...listed, ...unlisted]
+        .filter(({ mint }) => !seen.has(mint) && seen.add(mint))
+        .slice(0, MAX_RESULTS)
+        .map(({ mint, symbol, name, coinId }) => ({ mint, symbol, name, coinId }));
+    },
+
     /** Null when nothing on Solana matches. */
     async resolve(input: TokenInput): Promise<Resolution | null> {
       // Native SOL is not in the coin list's Solana addresses, and copycats use its ticker.
@@ -231,7 +269,7 @@ export function createTokenResolver(options: TokenResolverOptions) {
         const listed = await listedMatches(input, list);
         matches = listed.length
           ? listed.map((match) => ({ ...match, symbol: match.symbol.toUpperCase() }))
-          : await poolMatches(input.kind === 'symbol' ? input.symbol : input.word);
+          : await byTicker(input.kind === 'symbol' ? input.symbol : input.word);
       }
 
       const [best, ...others] = matches;

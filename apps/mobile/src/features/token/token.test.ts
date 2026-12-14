@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { chartPoints } from './chart-points';
-import { readScanInput } from './scan-input';
+import { readScanInput, readSearchInput } from './scan-input';
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 const WALLET = 'mvines9iiHiQTysrwkJjGf2gb9Ex9jXJX8ns3qwf2kN';
@@ -36,5 +36,25 @@ describe('chart line', () => {
   it('draws a flat price through the middle and nothing for a single point', () => {
     expect(chartPoints([5, 5], 10, 40)).toBe('0.0,20.0 10.0,20.0');
     expect(chartPoints([5], 10, 40)).toBeNull();
+  });
+});
+
+describe('readSearchInput', () => {
+  const BONK_ADDRESS = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
+
+  it('opens an address or link outright', () => {
+    for (const raw of [BONK_ADDRESS, `https://solscan.io/token/${BONK_ADDRESS}`, 'solana:abc']) {
+      expect(readSearchInput(raw)).toEqual({ kind: 'direct' });
+    }
+  });
+
+  it('searches names and tickers, without the dollar sign', () => {
+    expect(readSearchInput(' $bonk ')).toEqual({ kind: 'search', query: 'bonk' });
+    expect(readSearchInput('dog wif hat')).toEqual({ kind: 'search', query: 'dog wif hat' });
+  });
+
+  it('waits for two characters', () => {
+    expect(readSearchInput('b')).toEqual({ kind: 'short' });
+    expect(readSearchInput('  ')).toEqual({ kind: 'short' });
   });
 });

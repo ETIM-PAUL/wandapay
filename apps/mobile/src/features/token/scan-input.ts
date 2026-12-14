@@ -22,3 +22,18 @@ export function readScanInput(raw: string): ScanInput {
       : "That doesn't name a Solana token.",
   };
 }
+
+/**
+ * What the Markets box holds: nothing to search yet, a token named outright (an address or a
+ * link), or words to search by.
+ */
+export type SearchInput = { kind: 'short' | 'direct' } | { kind: 'search'; query: string };
+
+export function readSearchInput(raw: string): SearchInput {
+  const value = raw.trim();
+  if (parseTokenInput(value)?.kind === 'mint' || /^(https?|solana):/i.test(value)) {
+    return { kind: 'direct' };
+  }
+  const query = value.replace(/^\$/, '');
+  return query.length < 2 || query.length > 50 ? { kind: 'short' } : { kind: 'search', query };
+}
