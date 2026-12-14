@@ -1,10 +1,19 @@
-import { ComingSoon } from '@/components/screen';
+import { router } from 'expo-router';
+import { useCallback } from 'react';
+
+import { Screen } from '@/components/screen';
+import { LookupCard, useTokenLookup } from '@/features/token/lookup';
 
 export default function Markets() {
+  const openToken = useCallback(
+    (mint: string) => router.push({ pathname: '/token/[mint]', params: { mint } }),
+    [],
+  );
+  const lookup = useTokenLookup(openToken);
+
   return (
-    <ComingSoon
-      title="Markets"
-      body="Search any Solana token and see its price, liquidity and safety check in your currency."
-    />
+    <Screen>
+      <LookupCard lookup={lookup} title="Check any Solana token" />
+    </Screen>
   );
 }

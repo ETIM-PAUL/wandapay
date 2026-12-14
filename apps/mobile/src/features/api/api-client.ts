@@ -11,6 +11,8 @@ export class ApiError extends Error {
   constructor(
     readonly path: string,
     readonly status: number,
+    /** The API's own explanation, written to be shown to the user. */
+    readonly reason?: string,
   ) {
     super(`The Wandapay API answered ${status} for ${path}`);
   }
@@ -22,7 +24,11 @@ export function createApiClient({ baseUrl, currency, fetch: doFetch = fetch }: A
       const response = await doFetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
         headers: { accept: 'application/json', [CURRENCY_HEADER]: currency },
       });
-      if (!response.ok) throw new ApiError(path, response.status);
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
+        const reason = typeof body?.error === 'string' ? body.error : undefined;
+        throw new ApiError(path, response.status, reason);
+      }
       return (await response.json()) as T;
     },
   };

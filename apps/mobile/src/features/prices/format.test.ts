@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatChange, formatMoney, formatPrice } from './format';
+import { formatChange, formatCompact, formatMoney, formatPrice } from './format';
 
 describe('formatMoney', () => {
   it('drops decimals on big amounts', () => {
@@ -17,6 +17,15 @@ describe('formatMoney', () => {
 
   it('puts the sign before the symbol', () => {
     expect(formatMoney(-4500, 'NGN')).toBe('-₦4,500');
+  });
+});
+
+describe('formatCompact', () => {
+  it('shortens big totals', () => {
+    expect(formatCompact(1_234_000_000, 'NGN')).toBe('₦1.2B');
+    expect(formatCompact(350_000, 'USD')).toBe('$350K');
+    expect(formatCompact(999_990, 'USD')).toBe('$1M');
+    expect(formatCompact(42, 'USD')).toBe('$42.00');
   });
 });
 

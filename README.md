@@ -96,6 +96,14 @@ curl -H 'x-wandapay-currency: NGN' 'http://localhost:3000/v1/prices?ids=solana'
 
 Data by CoinGecko API.
 
+## In the app
+
+- **Scan** (top right of every tab) reads a QR code with the camera, or takes a pasted address, ticker or token link, and opens the token.
+- **Token page**: price, safety verdict, price chart and liquidity in your currency. Markets has the same search box.
+- Paying from a scanned Solana Pay request, and reading price tags, are not built yet.
+
+On the emulator, open a token directly with `adb shell am start -a android.intent.action.VIEW -d wandapay-dev://token/<address>`.
+
 ## Environments
 
 | `APP_ENV` | Solana cluster | Android package |

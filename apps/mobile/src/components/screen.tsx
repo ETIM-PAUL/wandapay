@@ -5,7 +5,12 @@ import { colors, space } from '@/theme';
 
 export function Screen({ children }: PropsWithChildren) {
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      // A button works on the first tap even while the keyboard is up.
+      keyboardShouldPersistTaps="handled"
+    >
       {children}
     </ScrollView>
   );

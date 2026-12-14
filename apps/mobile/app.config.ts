@@ -41,6 +41,14 @@ const config: ExpoConfig = {
       { image: './assets/splash-icon.png', imageWidth: 200, backgroundColor: BACKGROUND },
     ],
     'react-native-quick-crypto',
+    // The camera only reads codes: no photos are kept and nothing is recorded.
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'Wandapay uses the camera to scan token and payment codes.',
+        recordAudioAndroid: false,
+      },
+    ],
     // The dev build talks to the API on your computer over plain http. Other builds use https only.
     ['expo-build-properties', { android: { usesCleartextTraffic: appEnv === 'dev' } }],
   ],

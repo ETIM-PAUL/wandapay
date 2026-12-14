@@ -33,12 +33,23 @@ export default function RootLayout() {
           <AppLockProvider>
             <ThemeProvider value={navigationTheme}>
               <LockGate>
-                <Stack screenOptions={{ headerShown: false }}>
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    headerStyle: { backgroundColor: colors.background },
+                    headerTintColor: colors.text,
+                    contentStyle: { backgroundColor: colors.background },
+                  }}
+                >
                   <Stack.Screen name="(tabs)" />
                   <Stack.Screen name="onboarding" />
                   <Stack.Screen
                     name="scan"
                     options={{ presentation: 'modal', headerShown: true, title: 'Scan' }}
+                  />
+                  <Stack.Screen
+                    name="token/[mint]"
+                    options={{ headerShown: true, title: 'Token' }}
                   />
                 </Stack>
               </LockGate>
