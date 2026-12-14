@@ -11,6 +11,7 @@ import { useApi } from '@/features/api/use-api';
 import { currencyOption } from '@/features/currency/currencies';
 import { useCurrency } from '@/features/currency/currency-provider';
 import { useAppLock } from '@/features/lock/app-lock-provider';
+import { PortfolioCards } from '@/features/portfolio/portfolio-cards';
 import { SolPriceCard } from '@/features/prices/sol-price-card';
 import { describeWalletError, shortAddress } from '@/features/wallet/wallet-errors';
 import { useWallet } from '@/features/wallet/wallet-provider';
@@ -20,6 +21,7 @@ export default function Home() {
   const { currency } = useCurrency();
   const { status: lockStatus } = useAppLock();
   const option = currencyOption(currency ?? 'USD');
+  const { account } = useWallet();
 
   return (
     <Screen>
@@ -45,6 +47,7 @@ export default function Home() {
         </Card>
       )}
 
+      {account && <PortfolioCards key={account.address} address={account.address} />}
       <SolPriceCard />
       <WalletCard />
       {config.env !== 'prod' && <DevFooter />}

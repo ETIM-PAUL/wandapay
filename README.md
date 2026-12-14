@@ -98,6 +98,7 @@ Data by CoinGecko API.
 
 ## In the app
 
+- **Home**, once a wallet is connected: total balance in your currency, the price-driven change over 24 hours, profit from sales and on what you hold, today's biggest moves and trades, and each token (tap one for its page). Balances are always read from mainnet. Alerts are not built yet.
 - **Scan** (top right of every tab) reads a QR code with the camera, or takes a pasted address, ticker or token link, and opens the token.
 - **Token page**: price, safety verdict, price chart and liquidity in your currency. Markets has the same search box.
 - Paying from a scanned Solana Pay request, and reading price tags, are not built yet.
