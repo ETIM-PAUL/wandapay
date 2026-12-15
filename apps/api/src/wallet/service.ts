@@ -7,6 +7,7 @@ import {
 } from '@wandapay/shared';
 
 import type { Cache } from '../cache';
+import { createRemember } from '../remember';
 import { type CoinGeckoClient, CoinGeckoError } from '../coingecko/client';
 import type { LocalPrices } from '../pricing/local-price';
 import type { CoinList } from '../tokens/coin-list';
@@ -56,15 +57,8 @@ export interface WalletServiceOptions {
 
 export function createWalletService(options: WalletServiceOptions) {
   const { rpc, client, cache, coinList, prices, api, onchain, now = Date.now } = options;
+  const remember = createRemember(cache);
   const wait = options.wait ?? ((ms: number) => new Promise((done) => setTimeout(done, ms)));
-
-  async function remember<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
-    const entry = await cache.get<{ value: T }>(key);
-    if (entry) return entry.value;
-    const value = await load();
-    await cache.set(key, { value }, ttl);
-    return value;
-  }
 
   const balances = (wallet: string) =>
     remember(`wallet:balances:${wallet}`, WALLET_TTL_SECONDS.balances, () =>

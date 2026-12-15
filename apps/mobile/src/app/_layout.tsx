@@ -1,9 +1,11 @@
 import { DarkTheme, ThemeProvider } from '@react-navigation/native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 
 import { config } from '@/config';
+import { createQueryClient, watchAppState } from '@/features/api/query-client';
 import { NotificationLinks } from '@/features/alerts/notification-links';
 import { CurrencyProvider } from '@/features/currency/currency-provider';
 import { AppLockProvider } from '@/features/lock/app-lock-provider';
@@ -12,7 +14,7 @@ import { solanaCluster, WalletProvider } from '@/features/wallet/wallet-provider
 import { WidgetSync } from '@/features/widget/widget-sync';
 import { colors } from '@/theme';
 
-const queryClient = new QueryClient();
+const queryClient = createQueryClient();
 const cluster = solanaCluster(config.cluster, config.rpcUrl);
 
 const navigationTheme = {
@@ -28,6 +30,7 @@ const navigationTheme = {
 };
 
 export default function RootLayout() {
+  useEffect(() => watchAppState(), []);
   return (
     <QueryClientProvider client={queryClient}>
       <CurrencyProvider>

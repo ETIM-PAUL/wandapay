@@ -1,6 +1,7 @@
 import { SOL_COIN_ID, SOL_MINT, type SwapCheck } from '@wandapay/shared';
 
 import type { Cache } from '../cache';
+import { createRemember } from '../remember';
 import { type CoinGeckoClient, CoinGeckoError } from '../coingecko/client';
 import type { MarketService } from '../market/service';
 import { KeyRequiredError } from '../tokens/resolver';
@@ -53,14 +54,7 @@ export interface SafetyServiceOptions {
 
 export function createSafetyService(options: SafetyServiceOptions) {
   const { client, cache, coinList, market, readMint, testSwap, onchain } = options;
-
-  async function remember<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
-    const entry = await cache.get<{ value: T }>(key);
-    if (entry) return entry.value;
-    const value = await load();
-    await cache.set(key, { value }, ttl);
-    return value;
-  }
+  const remember = createRemember(cache);
 
   /** CoinGecko's Token Info. Null when it can't be had: the verdict then says so. */
   async function info(mint: string): Promise<TokenInfo | null> {

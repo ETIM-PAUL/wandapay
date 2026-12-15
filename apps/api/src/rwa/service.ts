@@ -1,6 +1,7 @@
 import type { RwaAsset, RwaToken, RwaType } from '@wandapay/shared';
 
 import type { Cache } from '../cache';
+import { createRemember } from '../remember';
 import { type CoinGeckoClient, CoinGeckoError } from '../coingecko/client';
 
 export const RWA_TTL_SECONDS = {
@@ -64,13 +65,7 @@ export interface RwaServiceOptions {
 }
 
 export function createRwaService({ client, cache, onchain, now = Date.now }: RwaServiceOptions) {
-  async function remember<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
-    const cached = await cache.get<T>(key);
-    if (cached !== undefined) return cached;
-    const value = await load();
-    await cache.set(key, value, ttl);
-    return value;
-  }
+  const remember = createRemember(cache);
 
   const topAssets = () =>
     remember('rwa:assets', RWA_TTL_SECONDS.assets, () =>

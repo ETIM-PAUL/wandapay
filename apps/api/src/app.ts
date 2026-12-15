@@ -228,6 +228,9 @@ export function buildApp(config: Config, options: AppOptions = {}) {
   });
 
   app.decorateRequest('currency', DEFAULT_CURRENCY);
+  app.addHook('onRequest', async (request) => {
+    if (request.url !== '/health') usage.seen(request.ip);
+  });
   app.addHook('onRequest', async (request, reply) => {
     const header = request.headers[CURRENCY_HEADER];
     if (header === undefined) return;

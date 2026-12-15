@@ -7,6 +7,8 @@ export interface CoinGeckoSettings {
   apiKey?: string;
   /** Most requests we let out in any 60 seconds. */
   callsPerMinute: number;
+  /** Most requests we let out in a UTC day, so a monthly plan is never used up early. */
+  callsPerDay?: number;
 }
 
 /**
@@ -49,16 +51,25 @@ export function createCoinGeckoClient(options: CoinGeckoClientOptions) {
   const { usage, now = Date.now, timeoutMs = 8_000 } = options;
   const doFetch = options.fetch ?? fetch;
   const sent: number[] = [];
+  let day = Math.floor(now() / 86_400_000);
+  let sentToday = 0;
   let blockedUntil = 0;
 
   function takeSlot() {
     const at = now();
     while (sent.length > 0 && at - sent[0]! >= 60_000) sent.shift();
-    if (at < blockedUntil || sent.length >= options.callsPerMinute) {
+    const today = Math.floor(at / 86_400_000);
+    if (today !== day) {
+      day = today;
+      sentToday = 0;
+    }
+    const spent = options.callsPerDay !== undefined && sentToday >= options.callsPerDay;
+    if (at < blockedUntil || sent.length >= options.callsPerMinute || spent) {
       usage.add('throttled');
       throw new CoinGeckoError('throttled', 'CoinGecko rate limit reached');
     }
     sent.push(at);
+    sentToday += 1;
   }
 
   return {
@@ -70,6 +81,7 @@ export function createCoinGeckoClient(options: CoinGeckoClientOptions) {
       if (keyHeader && options.apiKey) headers[keyHeader] = options.apiKey;
 
       usage.add('upstreamCalls');
+      usage.endpoint(path);
       let response: Response;
       try {
         response = await doFetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });

@@ -48,7 +48,7 @@ export function useAlerts() {
       return api.get<AlertsResponse>('/v1/alerts', { [DEVICE_HEADER]: token });
     },
     retry: false,
-    refetchInterval: 30_000,
+    refetchInterval: 60_000,
   });
 }
 

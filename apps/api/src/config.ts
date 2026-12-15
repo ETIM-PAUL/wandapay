@@ -94,5 +94,13 @@ function loadCoinGecko(vars: Record<string, string | undefined>, env: AppEnv): C
     throw new Error('COINGECKO_WEBSOCKET needs a paid plan: set COINGECKO_PLAN=pro');
   }
 
-  return { plan, apiKey, callsPerMinute, websocket };
+  // Demo's 10,000 calls a month is about 333 a day. Spending more than that on any day would
+  // run the month dry, so by default each day is held to its share; cached answers carry on.
+  const dailyText = vars.COINGECKO_CALLS_PER_DAY;
+  const callsPerDay = dailyText ? Number(dailyText) : plan === 'demo' ? 330 : undefined;
+  if (callsPerDay !== undefined && (!Number.isInteger(callsPerDay) || callsPerDay < 1)) {
+    throw new Error('COINGECKO_CALLS_PER_DAY must be a positive whole number');
+  }
+
+  return { plan, apiKey, callsPerMinute, callsPerDay, websocket };
 }
