@@ -1,8 +1,8 @@
 import { PRICE_ATTRIBUTION } from '@wandapay/shared';
+import { radius, colors } from '@/theme';
 import { FlexWidget, TextWidget } from 'react-native-android-widget';
 
 import { config } from '../../config';
-import { colors } from '../../theme';
 import type { WidgetView } from './widget-data';
 
 type Hex = `#${string}`;
@@ -26,7 +26,7 @@ export function BalanceWidget({
         width: 'match_parent',
         justifyContent: 'space-between',
         backgroundColor: color.background,
-        borderRadius: 22,
+        borderRadius: radius.lg,
         padding: 12,
       }}
     >
@@ -70,7 +70,7 @@ export function BalanceWidget({
             width: 'match_parent',
             alignItems: 'center',
             backgroundColor: color.accent,
-            borderRadius: 14,
+            borderRadius: radius.md,
             paddingVertical: 6,
           }}
         >

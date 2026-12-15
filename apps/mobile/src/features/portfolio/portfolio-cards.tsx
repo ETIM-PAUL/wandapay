@@ -1,7 +1,8 @@
 import { PRICE_ATTRIBUTION, type WalletResponse, type WalletTrade } from '@wandapay/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, text } from '@/components/screen';

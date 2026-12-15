@@ -1,4 +1,5 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Card, text } from '@/components/screen';
 import { formatCompact } from '@/features/prices/format';

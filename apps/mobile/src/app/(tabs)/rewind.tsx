@@ -6,10 +6,10 @@ import {
   FlatList,
   Share,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
@@ -18,7 +18,10 @@ import { isWrappedSeason, shareText, storyCards } from '@/features/rewind/cards'
 import { usePerks } from '@/features/perks/use-perks';
 import { useRewind, useTurnOnMoments } from '@/features/rewind/use-rewind';
 import { useWallet } from '@/features/wallet/wallet-provider';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
+
+/** Each card sits on its own soft field, so a swipe reads as turning a page. */
+const FIELDS = [colors.mint, colors.blush, colors.sand];
 
 function Rewind({ address }: { address: string }) {
   const { currency } = useCurrency();
@@ -67,8 +70,13 @@ function Rewind({ address }: { address: string }) {
             decelerationRate="fast"
             showsHorizontalScrollIndicator={false}
             ItemSeparatorComponent={() => <View style={{ width: space.sm }} />}
-            renderItem={({ item }) => (
-              <View style={[styles.story, { width: cardWidth }]}>
+            renderItem={({ item, index }) => (
+              <View
+                style={[
+                  styles.story,
+                  { width: cardWidth, backgroundColor: FIELDS[index % FIELDS.length] },
+                ]}
+              >
                 <Text style={styles.kicker}>{item.kicker}</Text>
                 <Text style={styles.headline}>{item.headline}</Text>
                 <Text style={text.body}>{item.detail}</Text>
@@ -157,13 +165,25 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.sm },
   story: {
     backgroundColor: colors.card,
-    borderRadius: 24,
+    borderRadius: radius.lg,
     padding: space.lg,
-    minHeight: 240,
+    minHeight: 300,
     justifyContent: 'center',
     gap: space.sm,
   },
-  kicker: { color: colors.accent, fontSize: 14, fontWeight: '700', textTransform: 'uppercase' },
-  headline: { color: colors.text, fontSize: 34, fontWeight: '800' },
+  kicker: {
+    color: colors.text,
+    fontFamily: 'monospace',
+    fontSize: 13,
+    fontWeight: '500',
+    textTransform: 'uppercase',
+  },
+  headline: {
+    color: colors.text,
+    fontSize: 44,
+    fontWeight: '600',
+    letterSpacing: -1.6,
+    lineHeight: 48,
+  },
   moment: { gap: 2, paddingVertical: space.xs },
 });

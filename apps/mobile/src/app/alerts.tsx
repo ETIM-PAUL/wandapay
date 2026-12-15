@@ -1,6 +1,7 @@
 import { type Alert, describeAlert } from '@wandapay/shared';
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';

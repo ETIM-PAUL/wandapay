@@ -9,7 +9,8 @@ import {
 } from '@wandapay/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
@@ -22,7 +23,7 @@ import { Line, Result } from '@/features/swap/ui';
 import { useToken } from '@/features/token/queries';
 import { Verdict } from '@/features/token/safety-card';
 import { useWallet } from '@/features/wallet/wallet-provider';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 type Request = NonNullable<ReturnType<typeof parsePayRequest>>;
 
@@ -331,7 +332,7 @@ const styles = StyleSheet.create({
   option: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radius.md,
     padding: space.md,
     gap: space.xs,
   },

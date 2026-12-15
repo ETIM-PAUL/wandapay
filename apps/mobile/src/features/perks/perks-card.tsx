@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Card, text } from '@/components/screen';
 import { useWallet } from '@/features/wallet/wallet-provider';

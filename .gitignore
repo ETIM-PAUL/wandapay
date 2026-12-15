@@ -26,3 +26,8 @@ apps/mobile/modules/*/android/build/
 # Signing keys
 *.jks
 *.keystore
+
+# Firebase files hold project keys: never commit them.
+google-services.json
+*service-account*.json
+*firebase-adminsdk*.json

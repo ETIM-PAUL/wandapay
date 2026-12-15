@@ -1,12 +1,13 @@
 import { ALERT_KINDS, type AlertKind, describeAlert } from '@wandapay/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, text } from '@/components/screen';
 import { ApiError } from '@/features/api/api-client';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 import { PushUnavailable, useCreateAlert } from './use-alerts';
 
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
   kind: {
     paddingHorizontal: space.md,
     minHeight: 40,
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',

@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, text } from '@/components/screen';

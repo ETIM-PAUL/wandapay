@@ -1,7 +1,8 @@
 import { RECURRING_EVERY_DAYS, type WhatIfDays, type WhatIfMode } from '@wandapay/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, TextInput, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
@@ -9,7 +10,7 @@ import { useCurrency } from '@/features/currency/currency-provider';
 import { Choice } from '@/features/swap/ui';
 import { describeWhatIf } from '@/features/whatif/summary';
 import { usePlans, useStartPlan, useStopPlan, useWhatIf } from '@/features/whatif/use-whatif';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 export default function WhatIfScreen() {
   const { mint } = useLocalSearchParams<{ mint: string }>();
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: space.sm,
     fontSize: 18,
   },

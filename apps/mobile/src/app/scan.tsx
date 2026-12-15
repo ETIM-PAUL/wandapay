@@ -3,13 +3,14 @@ import { readCameraText } from '@wandapay/shared';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
 import { NfcUnavailable, readSticker } from '@/features/pay/nfc';
 import { LookupCard, useTokenLookup } from '@/features/token/lookup';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 export default function Scan() {
   const openToken = useCallback(
@@ -184,7 +185,7 @@ const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   frame: {
     height: 320,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     overflow: 'hidden',
     backgroundColor: colors.card,
   },

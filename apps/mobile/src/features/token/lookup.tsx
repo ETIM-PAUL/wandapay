@@ -1,13 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { parsePayRequest, type ResolveResponse } from '@wandapay/shared';
 import { useCallback, useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, text } from '@/components/screen';
 import { ApiError } from '@/features/api/api-client';
 import { useApi } from '@/features/api/use-api';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 import { readScanInput } from './scan-input';
 
@@ -128,7 +129,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radius.md,
     paddingHorizontal: space.md,
     color: colors.text,
     fontSize: 16,

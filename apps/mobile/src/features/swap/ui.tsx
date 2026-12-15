@@ -1,10 +1,11 @@
 import type { SwapSubmitResponse } from '@wandapay/shared';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Screen, text } from '@/components/screen';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 /** One label and value on a review card. */
 export function Line({ label, value }: { label: string; value: string }) {
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
   choice: {
     flex: 1,
     minHeight: 44,
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
   chosenText: { color: colors.onAccent },
   result: {
     backgroundColor: colors.card,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     borderWidth: 2,
     padding: space.md,
     gap: space.sm,

@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { HealthResponse } from '@wandapay/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
@@ -17,7 +18,7 @@ import { SolPriceCard } from '@/features/prices/sol-price-card';
 import { describeWalletError, shortAddress } from '@/features/wallet/wallet-errors';
 import { useWallet } from '@/features/wallet/wallet-provider';
 import { WidgetCard } from '@/features/widget/widget-card';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 export default function Home() {
   const { currency } = useCurrency();
@@ -172,7 +173,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.sm,
     backgroundColor: colors.card,
-    borderRadius: 999,
+    borderRadius: radius.lg,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
   },

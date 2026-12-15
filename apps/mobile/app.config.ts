@@ -11,7 +11,7 @@ const appEnv = (process.env.APP_ENV || 'dev') as keyof typeof VARIANTS;
 const variant = VARIANTS[appEnv];
 if (!variant) throw new Error(`APP_ENV must be dev, staging or prod, got "${appEnv}"`);
 
-const BACKGROUND = '#0b0d12';
+const BACKGROUND = '#f8f8f8';
 
 const config: ExpoConfig = {
   name: variant.name,
@@ -20,12 +20,12 @@ const config: ExpoConfig = {
   orientation: 'portrait',
   icon: './assets/icon.png',
   scheme: variant.scheme,
-  userInterfaceStyle: 'dark',
+  userInterfaceStyle: 'light',
   backgroundColor: BACKGROUND,
   android: {
     package: `com.wandapay.app${variant.suffix}`,
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      backgroundColor: '#1f6b3a',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',

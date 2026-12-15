@@ -1,5 +1,13 @@
-import { DarkTheme, ThemeProvider } from '@react-navigation/native';
+import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { DMMono_400Regular, DMMono_500Medium } from '@expo-google-fonts/dm-mono';
+import {
+  InstrumentSans_400Regular,
+  InstrumentSans_500Medium,
+  InstrumentSans_600SemiBold,
+  InstrumentSans_700Bold,
+  useFonts,
+} from '@expo-google-fonts/instrument-sans';
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
@@ -12,15 +20,15 @@ import { AppLockProvider } from '@/features/lock/app-lock-provider';
 import { LockGate } from '@/features/lock/lock-screen';
 import { solanaCluster, WalletProvider } from '@/features/wallet/wallet-provider';
 import { WidgetSync } from '@/features/widget/widget-sync';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 const queryClient = createQueryClient();
 const cluster = solanaCluster(config.cluster, config.rpcUrl);
 
 const navigationTheme = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     background: colors.background,
     card: colors.background,
     border: colors.border,
@@ -31,6 +39,16 @@ const navigationTheme = {
 
 export default function RootLayout() {
   useEffect(() => watchAppState(), []);
+  const [fontsReady] = useFonts({
+    InstrumentSans_400Regular,
+    InstrumentSans_500Medium,
+    InstrumentSans_600SemiBold,
+    InstrumentSans_700Bold,
+    DMMono_400Regular,
+    DMMono_500Medium,
+  });
+  // The splash screen stays up until the typeface is ready, so text never changes font.
+  if (!fontsReady) return null;
   return (
     <QueryClientProvider client={queryClient}>
       <CurrencyProvider>
@@ -45,6 +63,7 @@ export default function RootLayout() {
                     headerShown: false,
                     headerStyle: { backgroundColor: colors.background },
                     headerTintColor: colors.text,
+                    headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 17 },
                     contentStyle: { backgroundColor: colors.background },
                   }}
                 >
@@ -77,7 +96,7 @@ export default function RootLayout() {
                   />
                 </Stack>
               </LockGate>
-              <StatusBar style="light" />
+              <StatusBar style="dark" />
             </ThemeProvider>
           </AppLockProvider>
         </WalletProvider>

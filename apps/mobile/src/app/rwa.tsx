@@ -9,7 +9,8 @@ import {
 } from '@wandapay/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
@@ -18,7 +19,7 @@ import { useCurrency } from '@/features/currency/currency-provider';
 import { formatChange, formatCompact, formatPrice } from '@/features/prices/format';
 import { describePremium, THIN_LIQUIDITY_USD } from '@/features/rwa/describe';
 import { Unavailable } from '@/features/token/unavailable';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 const LABELS: Record<RwaType, string> = { stock: 'Stocks', etf: 'Funds', commodity: 'Commodities' };
 
@@ -166,7 +167,7 @@ function Token({
 
 const styles = StyleSheet.create({
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  filter: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: 999 },
+  filter: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.lg },
   selected: { backgroundColor: colors.accent },
   selectedLabel: { color: colors.onAccent, fontWeight: '700' },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },

@@ -1,11 +1,12 @@
 import { CHART_RANGES, type ChartRange } from '@wandapay/shared';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/typography';
 import Svg, { Polyline } from 'react-native-svg';
 
 import { Card, text } from '@/components/screen';
 import { formatChange, formatPrice } from '@/features/prices/format';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 import { chartPoints } from './chart-points';
 import { useChart } from './queries';
@@ -75,7 +76,7 @@ export function ChartCard({ mint }: { mint: string }) {
 
 const styles = StyleSheet.create({
   ranges: { flexDirection: 'row', gap: space.sm },
-  range: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: 999 },
+  range: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.lg },
   selected: { backgroundColor: colors.accent },
   selectedLabel: { color: colors.onAccent, fontWeight: '700' },
   plot: { height: HEIGHT, justifyContent: 'center' },

@@ -1,8 +1,9 @@
 import type { PropsWithChildren } from 'react';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/typography';
 
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 export function Screen({ children }: PropsWithChildren) {
   return (
@@ -59,12 +60,18 @@ export function ComingSoon({ title, body }: { title: string; body: string }) {
 }
 
 export const text = StyleSheet.create({
-  title: { color: colors.text, fontSize: 22, fontWeight: '700' },
-  heading: { color: colors.text, fontSize: 17, fontWeight: '700' },
-  body: { color: colors.text, fontSize: 15, lineHeight: 22 },
+  title: {
+    color: colors.text,
+    fontSize: 28,
+    fontWeight: '600',
+    letterSpacing: -0.9,
+    lineHeight: 32,
+  },
+  heading: { color: colors.text, fontSize: 17, fontWeight: '600', letterSpacing: -0.2 },
+  body: { color: colors.text, fontSize: 16, lineHeight: 23 },
   muted: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   error: { color: colors.danger, fontSize: 14, lineHeight: 20 },
-  mono: { color: colors.text, fontFamily: 'monospace', fontSize: 14, lineHeight: 20 },
+  mono: { color: colors.text, fontFamily: 'monospace', fontSize: 13, lineHeight: 20 },
 });
 
 const styles = StyleSheet.create({
@@ -72,10 +79,10 @@ const styles = StyleSheet.create({
   links: { flexDirection: 'row', gap: space.md },
   link: { color: colors.accent, fontSize: 14, textDecorationLine: 'underline' },
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.md, gap: space.md },
+  content: { padding: space.md, gap: space.sm, paddingBottom: space.xl },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     padding: space.md,
     gap: space.sm,
   },

@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { PRICE_ATTRIBUTION, type SearchResponse, type TokenMatch } from '@wandapay/shared';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, text } from '@/components/screen';
@@ -9,7 +10,7 @@ import { ApiError } from '@/features/api/api-client';
 import { useApi } from '@/features/api/use-api';
 import { formatChange, formatPrice } from '@/features/prices/format';
 import { useFiatPrices } from '@/features/prices/use-fiat-prices';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 import { useTokenLookup } from './lookup';
 import { readSearchInput } from './scan-input';
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radius.md,
     paddingHorizontal: space.md,
     color: colors.text,
     fontSize: 16,

@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { SafetyReason, SafetyResponse, SafetyVerdict } from '@wandapay/shared';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Card, text } from '@/components/screen';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 import { Unavailable } from './unavailable';
 import { useSafety } from './queries';
@@ -74,7 +75,7 @@ export function Verdict({ safety }: { safety: SafetyResponse }) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     borderWidth: 2,
     padding: space.md,
     gap: space.sm,

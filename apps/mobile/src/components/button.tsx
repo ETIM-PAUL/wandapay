@@ -1,6 +1,7 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/typography';
 
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 interface ButtonProps {
   title: string;
@@ -47,14 +48,14 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
-    borderRadius: 14,
+    minHeight: 48,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.md,
   },
   primary: { backgroundColor: colors.accent },
-  secondary: { borderWidth: 1, borderColor: colors.border },
-  dim: { opacity: 0.6 },
-  label: { fontSize: 16, fontWeight: '700' },
+  secondary: { borderWidth: 1, borderColor: colors.text },
+  dim: { opacity: 0.8 },
+  label: { fontSize: 16, fontWeight: '600', letterSpacing: -0.1 },
 });

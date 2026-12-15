@@ -1,6 +1,7 @@
 import { isSolanaAddress, PRICE_ATTRIBUTION, type ResolveResponse } from '@wandapay/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { shareBuyBlink } from '@/features/links/share';

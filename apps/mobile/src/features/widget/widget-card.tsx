@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
+import { Text } from '@/components/typography';
 import { requestPinWidget } from 'react-native-android-widget';
 
 import { Button } from '@/components/button';

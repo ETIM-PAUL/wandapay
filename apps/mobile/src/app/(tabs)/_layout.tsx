@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, router, Tabs } from 'expo-router';
-import { type ColorValue, Pressable, StyleSheet, Text } from 'react-native';
+import { type ColorValue, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { useCurrency } from '@/features/currency/currency-provider';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -67,7 +68,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.xs,
     backgroundColor: colors.accent,
-    borderRadius: 999,
+    borderRadius: radius.lg,
     paddingHorizontal: 14,
     paddingVertical: space.sm,
     marginRight: space.md,

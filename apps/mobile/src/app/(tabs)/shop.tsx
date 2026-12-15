@@ -2,7 +2,8 @@ import type { Charge } from '@wandapay/shared';
 import { isSolanaAddress } from '@wandapay/shared';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
@@ -19,7 +20,7 @@ import { dayKey } from '@/features/widget/sales-view';
 import { saveSales, saveShopToken } from '@/features/widget/widget-store';
 import { Choice } from '@/features/swap/ui';
 import { useWallet } from '@/features/wallet/wallet-provider';
-import { colors, space } from '@/theme';
+import { colors, space, radius } from '@/theme';
 
 /** Merchant mode: set a price in your own currency, show the code, see the money arrive. */
 export default function Shop() {
@@ -296,7 +297,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radius.md,
     paddingHorizontal: space.md,
     color: colors.text,
     fontSize: 16,

@@ -1,7 +1,7 @@
 import { FlexWidget, TextWidget } from 'react-native-android-widget';
 
+import { radius, colors } from '@/theme';
 import { config } from '../../config';
-import { colors } from '../../theme';
 import type { SalesView } from './sales-view';
 
 type Hex = `#${string}`;
@@ -18,7 +18,7 @@ export function SalesWidget({ view, message }: { view: SalesView | null; message
         width: 'match_parent',
         justifyContent: 'space-between',
         backgroundColor: color.background,
-        borderRadius: 22,
+        borderRadius: radius.lg,
         padding: 12,
       }}
     >

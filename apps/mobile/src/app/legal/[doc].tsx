@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { Text } from 'react-native';
+import { Text } from '@/components/typography';
 
 import { Card, Screen, text } from '@/components/screen';
 import { config } from '@/config';
