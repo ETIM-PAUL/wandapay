@@ -67,3 +67,6 @@ export * from './scan';
 export * from './pay';
 export * from './merchant';
 export * from './rewind';
+export * from './badges';
+export * from './whatif';
+export * from './recurring';

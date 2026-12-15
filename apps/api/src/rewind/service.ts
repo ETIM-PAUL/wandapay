@@ -1,6 +1,9 @@
 import {
+  type Badge,
   computeRewind,
+  findBadges,
   findMoments,
+  STABLECOINS,
   type HoldingFacts,
   type Moment,
   type RewindPeriod,
@@ -92,7 +95,7 @@ export function createRewindService(options: RewindServiceOptions) {
     async rewind(
       wallet: string,
       period: RewindPeriod,
-    ): Promise<{ stats: RewindStats; moments: Moment[] }> {
+    ): Promise<{ stats: RewindStats; moments: Moment[]; badges: Badge[] }> {
       const [portfolio, history] = await Promise.all([
         wallets.portfolio(wallet),
         wallets.trades(wallet),
@@ -118,7 +121,18 @@ export function createRewindService(options: RewindServiceOptions) {
         trades: history.trades,
         now: now(),
       });
-      return { stats, moments };
+      const total = portfolio.holdings.reduce((sum, h) => sum + (h.valueUsd ?? 0), 0);
+      const stable = portfolio.holdings.reduce(
+        (sum, h) => sum + (STABLECOINS.has(h.mint) ? (h.valueUsd ?? 0) : 0),
+        0,
+      );
+      const badges = findBadges({
+        trades: history.trades,
+        stableShare: total > 0 ? stable / total : 0,
+        heldMints: portfolio.holdings.map((h) => h.mint),
+        now: now(),
+      });
+      return { stats, moments, badges };
     },
   };
 }

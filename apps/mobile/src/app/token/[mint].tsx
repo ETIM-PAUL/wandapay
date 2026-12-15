@@ -64,6 +64,12 @@ function Token({ mint }: { mint: string }) {
           />
         </View>
       </View>
+      <Button
+        title="What if you had bought"
+        variant="secondary"
+        onPress={() => router.push({ pathname: '/whatif/[mint]', params: { mint } })}
+        testID="token-whatif"
+      />
       {query.data && <AlertCard mint={mint} symbol={query.data.token.symbol} />}
       <ChartCard mint={mint} />
       <MarketCard mint={mint} />

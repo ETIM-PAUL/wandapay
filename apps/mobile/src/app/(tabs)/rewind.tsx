@@ -1,4 +1,5 @@
-import type { RewindPeriod } from '@wandapay/shared';
+import { type RewindPeriod, SOL_MINT } from '@wandapay/shared';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -83,6 +84,23 @@ function Rewind({ address }: { address: string }) {
               ))}
             </Card>
           ) : null}
+          {data.badges.length > 0 ? (
+            <Card>
+              <Text style={text.heading}>Your trader badges</Text>
+              {data.badges.map((badge) => (
+                <View key={badge.id} style={styles.moment}>
+                  <Text style={text.body}>{badge.name}</Text>
+                  <Text style={text.muted}>{badge.reason}</Text>
+                </View>
+              ))}
+            </Card>
+          ) : null}
+          <Button
+            title="What if you had saved in SOL"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/whatif/[mint]', params: { mint: SOL_MINT } })}
+            testID="rewind-whatif"
+          />
           <Button
             title="Share"
             variant="secondary"

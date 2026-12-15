@@ -1,3 +1,4 @@
+import type { Badge } from './badges';
 import type { CurrencyRate } from './market';
 import { STABLECOINS, type TokenPnl, type WalletTrade } from './wallet';
 
@@ -52,6 +53,7 @@ export interface RewindResponse extends CurrencyRate {
   address: string;
   stats: RewindStats;
   moments: Moment[];
+  badges: Badge[];
   attribution: string;
 }
 

@@ -36,6 +36,10 @@ import { walletRoutes } from './routes/wallet';
 import { createRewindService } from './rewind/service';
 import { createRewindDevices, createRewindWorker } from './rewind/worker';
 import { rewindRoutes } from './routes/rewind';
+import { createPlanStore } from './recurring/store';
+import { createPlanWorker } from './recurring/worker';
+import { whatIfRoutes } from './routes/whatif';
+import { createWhatIfService } from './whatif/service';
 import { createRwaService } from './rwa/service';
 import { createMintReader } from './safety/chain';
 import { createSafetyService } from './safety/service';
@@ -173,6 +177,13 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     cache,
     onError: (error) => app.log.warn(error, 'Rewind check'),
   });
+  const whatIf = createWhatIfService({ client, coinList, cache });
+  const planStore = createPlanStore(cache);
+  const planWorker = createPlanWorker({
+    store: planStore,
+    notifier,
+    onError: (error) => app.log.warn(error, 'Recurring buy'),
+  });
   const receipts = createReceiptService({
     rpc: createRpc(config.mainnetRpcUrl, options.fetch),
     cache,
@@ -197,6 +208,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
       setInterval(() => void chargeWatcher.check(), 6_000),
       // Moments move slowly: hourly is plenty, and spares the CoinGecko budget.
       setInterval(() => void rewindWorker.check(), 60 * 60 * 1000),
+      setInterval(() => void planWorker.check(), 60 * 1000),
     ];
     for (const timer of timers) timer.unref();
     app.addHook('onClose', async () => timers.forEach(clearInterval));
@@ -245,6 +257,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     alertRoutes(routes, alertStore, notifier);
     merchantRoutes(routes, chargeStore, localPrices, notifier);
     rewindRoutes(routes, rewind, rewindDevices, localPrices);
+    whatIfRoutes(routes, whatIf, planStore, localPrices, notifier);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
   });

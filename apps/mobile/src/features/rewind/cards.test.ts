@@ -9,6 +9,7 @@ const data = (over: Partial<RewindResponse['stats']> = {}): RewindResponse => ({
   approximate: false,
   address: 'x',
   moments: [],
+  badges: [],
   attribution: 'Data by CoinGecko API',
   stats: {
     period: 'week',
