@@ -101,7 +101,8 @@ export function createRwaService({ client, cache, onchain, now = Date.now }: Rwa
     const found = new Map<string, Listed[]>();
     let stopped = false;
     for (const { id } of rows) {
-      const cached = await cache.get<Listed[]>(`rwa:tokens:${id}`);
+      // Kept by `remember`, which stores each answer inside a wrapper.
+      const cached = (await cache.get<{ value: Listed[] }>(`rwa:tokens:${id}`))?.value;
       if (cached) found.set(id, cached);
       else if (!stopped && now() < deadline) {
         try {
