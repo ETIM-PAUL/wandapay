@@ -72,6 +72,16 @@ const config: ExpoConfig = {
             updatePeriodMillis: 30 * 60 * 1000,
           },
           {
+            name: 'SalesSmall',
+            label: `${variant.name} sales`,
+            description: "Today's sales for your shop",
+            minWidth: '110dp',
+            minHeight: '110dp',
+            targetCellWidth: 2,
+            targetCellHeight: 2,
+            updatePeriodMillis: 30 * 60 * 1000,
+          },
+          {
             name: 'BalanceLarge',
             label: `${variant.name} wide`,
             description: 'Spendable balance, total, top mover and Scan',

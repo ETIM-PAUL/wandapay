@@ -10,6 +10,8 @@ import Fastify from 'fastify';
 import { type Cache, memoryCache } from './cache';
 import { createFcmNotifier, parseServiceAccount, silentNotifier } from './alerts/push';
 import { createAlertStore } from './alerts/store';
+import { createChargeStore } from './merchant/store';
+import { createChargeWatcher } from './merchant/watcher';
 import { createAlertWorker } from './alerts/worker';
 import { createCoinGeckoClient } from './coingecko/client';
 import { createPriceService } from './coingecko/prices';
@@ -20,6 +22,7 @@ import { createMarketService } from './market/service';
 import { createFxRates } from './pricing/fx';
 import { createLocalPrices } from './pricing/local-price';
 import { alertRoutes } from './routes/alerts';
+import { merchantRoutes } from './routes/merchant';
 import { payRoutes } from './routes/pay';
 import { marketRoutes } from './routes/market';
 import { priceRoutes } from './routes/prices';
@@ -148,12 +151,23 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     top10: (mint) => safety.top10(mint),
     onError: (error) => app.log.warn(error, 'Alert check'),
   });
+  const chargeStore = createChargeStore(cache);
+  const chargeWatcher = createChargeWatcher({
+    store: chargeStore,
+    rpc: createRpc(config.mainnetRpcUrl, options.fetch),
+    notifier,
+    onError: (error) => app.log.warn(error, 'Charge check'),
+  });
   // Started by the server, not here, so tests don't leave a timer running.
   const startAlerts = () => {
     if (!(config.alertIntervalSeconds > 0)) return;
-    const timer = setInterval(() => void alertWorker.check(), config.alertIntervalSeconds * 1000);
-    timer.unref();
-    app.addHook('onClose', async () => clearInterval(timer));
+    const timers = [
+      setInterval(() => void alertWorker.check(), config.alertIntervalSeconds * 1000),
+      // Shops want to see a payment within seconds.
+      setInterval(() => void chargeWatcher.check(), 6_000),
+    ];
+    for (const timer of timers) timer.unref();
+    app.addHook('onClose', async () => timers.forEach(clearInterval));
   };
 
   app.addHook('onClose', async () => {
@@ -193,6 +207,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     swapRoutes(routes, swaps, verdict, localPrices);
     payRoutes(routes, pay, verdict, wallets, market, localPrices);
     alertRoutes(routes, alertStore, notifier);
+    merchantRoutes(routes, chargeStore, localPrices, notifier);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
   });

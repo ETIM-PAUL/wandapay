@@ -55,6 +55,7 @@ export default function TabsLayout() {
       />
       <Tabs.Screen name="markets" options={{ title: 'Markets', tabBarIcon: icon('stats-chart') }} />
       <Tabs.Screen name="pay" options={{ title: 'Pay', tabBarIcon: icon('card') }} />
+      <Tabs.Screen name="shop" options={{ title: 'Shop', tabBarIcon: icon('storefront') }} />
     </Tabs>
   );
 }

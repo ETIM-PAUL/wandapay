@@ -15,6 +15,12 @@ Notifications.setNotificationHandler({
 });
 
 function open(response: Notifications.NotificationResponse | null | undefined) {
+  const data = response?.notification.request.content.data;
+  // A sale notification opens the shop's sales.
+  if (data?.kind === 'sale') {
+    router.push('/shop');
+    return;
+  }
   const link = swapLinkFrom(response?.notification.request.content.data);
   if (link) {
     router.push({ pathname: '/swap/[mint]', params: { mint: link.mint, side: link.side } });
