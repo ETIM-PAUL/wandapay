@@ -18,7 +18,17 @@ describe('parsePayRequest', () => {
       references: [SHOP],
       label: 'Mama Put',
       message: 'Rice and stew',
+      fiat: undefined,
     });
+  });
+
+  it('reads a price in the shop currency', () => {
+    expect(parsePayRequest(`solana:${SHOP}?spl-token=${USDC}&fiat=NGN:4500`)?.fiat).toEqual({
+      currency: 'NGN',
+      amount: 4500,
+    });
+    expect(parsePayRequest(`solana:${SHOP}?fiat=ngn:4500`)).toBeUndefined();
+    expect(parsePayRequest(`solana:${SHOP}?fiat=NGN:0`)).toBeUndefined();
   });
 
   it('accepts a bare request for SOL', () => {

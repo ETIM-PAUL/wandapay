@@ -20,6 +20,7 @@ import { createMarketService } from './market/service';
 import { createFxRates } from './pricing/fx';
 import { createLocalPrices } from './pricing/local-price';
 import { alertRoutes } from './routes/alerts';
+import { payRoutes } from './routes/pay';
 import { marketRoutes } from './routes/market';
 import { priceRoutes } from './routes/prices';
 import { rwaRoutes } from './routes/rwa';
@@ -31,6 +32,8 @@ import { createMintReader } from './safety/chain';
 import { createSafetyService } from './safety/service';
 import { createSwapTester } from './safety/swap';
 import { createSwapService } from './swap/service';
+import { createPayService } from './pay/service';
+import { createVerdict } from './safety/verdict';
 import { tokenRoutes } from './routes/tokens';
 import { createCoinList } from './tokens/coin-list';
 import { createTokenResolver } from './tokens/resolver';
@@ -106,6 +109,21 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     wait: options.wait,
   });
 
+  const verdict = createVerdict(safety, localPrices);
+  const pay = createPayService({
+    rpc: createRpc(config.mainnetRpcUrl, options.fetch),
+    apiKey: config.jupiterApiKey,
+    fetch: options.fetch,
+    wait: options.wait,
+    decimals: (mint) => swaps.decimals(mint),
+    usdPrice: async (mint) =>
+      (await localPrices.get({ mints: [mint] }, 'USD'))[mint]?.price ?? null,
+    fiatToUsd: async (currency, amount) => {
+      const { rate } = await localPrices.usdRate(currency);
+      return rate > 0 ? amount / rate : null;
+    },
+  });
+
   const rwa = createRwaService({ client, cache, onchain });
 
   const wallets = createWalletService({
@@ -172,7 +190,8 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     safetyRoutes(routes, safety, localPrices);
     walletRoutes(routes, wallets, localPrices);
     rwaRoutes(routes, rwa, localPrices);
-    swapRoutes(routes, swaps, safety, localPrices);
+    swapRoutes(routes, swaps, verdict, localPrices);
+    payRoutes(routes, pay, verdict, wallets, market, localPrices);
     alertRoutes(routes, alertStore, notifier);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());

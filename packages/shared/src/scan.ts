@@ -10,6 +10,8 @@ export interface PayRequest {
   references: string[];
   label?: string;
   message?: string;
+  /** A price in the shop's own currency, such as "NGN:4500". The payer's app works out the USDC. */
+  fiat?: { currency: string; amount: number };
 }
 
 function decode(value: string | undefined): string | undefined {
@@ -43,9 +45,18 @@ export function parsePayRequest(raw: string): PayRequest | undefined {
   const references = params.get('reference') ?? [];
   if (!references.every(isSolanaAddress)) return undefined;
 
+  const fiatText = one('fiat');
+  let fiat: PayRequest['fiat'];
+  if (fiatText !== undefined) {
+    const match = /^([A-Z]{3}):(\d{1,12}(?:\.\d{1,2})?)$/.exec(fiatText);
+    if (!match || !(Number(match[2]) > 0)) return undefined;
+    fiat = { currency: match[1]!, amount: Number(match[2]) };
+  }
+
   return {
     recipient,
     amount,
+    fiat,
     splToken,
     references,
     label: decode(one('label')),

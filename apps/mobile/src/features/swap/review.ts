@@ -29,3 +29,15 @@ export function secondsLeft(
 export function quoteProblem(reason: string | undefined): string {
   return reason ?? 'We could not get a quote. Check your connection and try again.';
 }
+
+/** The part of a payment quote that decides whether the payer must tick a box. */
+export interface PayReview {
+  pay: { mint: string };
+  safety: { verdict: string } | null;
+}
+
+/** Paying with a token that is not SOL or USDC needs a deliberate yes unless it checked out safe. */
+export function needsPayAcknowledgement(quote: PayReview): boolean {
+  if (quote.pay.mint === SOL_MINT || quote.pay.mint === USDC_MINT) return false;
+  return !quote.safety || quote.safety.verdict !== 'safe';
+}

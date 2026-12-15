@@ -29,6 +29,7 @@
     "react-native": "0.88.2",
     "react-native-android-widget": "^0.26.1",
     "react-native-get-random-values": "^2.1.0",
+    "react-native-nfc-manager": "^4.3.1",
     "react-native-nitro-modules": "^0.37.2",
     "react-native-quick-base64": "^3.0.3",
     "react-native-quick-crypto": "^1.1.11",

@@ -2,8 +2,6 @@ import {
   DEFAULT_SLIPPAGE_BPS,
   isSolanaAddress,
   PRICE_ATTRIBUTION,
-  SAFETY_DISCLAIMER,
-  type SafetyResponse,
   SOL_MINT,
   SWAP_WITH,
   type SwapQuoteRequest,
@@ -15,21 +13,16 @@ import type { FastifyInstance } from 'fastify';
 
 import { UnsupportedCurrencyError } from '../coingecko/prices';
 import type { LocalPrices } from '../pricing/local-price';
-import { assess } from '../safety/assess';
-import { moneyWriter } from '../safety/money';
-import { describeSwap, type SafetyService } from '../safety/service';
+import type { Verdict } from '../safety/verdict';
 import { RpcError } from '../wallet/rpc';
 import { SwapError, type SwapService } from '../swap/service';
-
-/** The size the safety test uses, the same as on the token page, so its answer is shared. */
-const SAFETY_USD = 100;
 
 const COIN: Record<(typeof SWAP_WITH)[number], string> = { SOL: SOL_MINT, USDC: USDC_MINT };
 
 export function swapRoutes(
   app: FastifyInstance,
   swaps: SwapService,
-  safety: SafetyService,
+  checkSafety: Verdict,
   prices: LocalPrices,
 ) {
   app.post<{ Body: SwapQuoteRequest }>('/v1/swap/quote', async (request, reply) => {
@@ -100,24 +93,4 @@ export function swapRoutes(
     }
     return swaps.submit(signedTransaction, requestId);
   });
-
-  /** Null when the token can't be checked right now; the app then warns before signing. */
-  async function checkSafety(mint: string, currency: string): Promise<SafetyResponse | null> {
-    // SOL and USDC are the coins everything is priced in, and need no warning.
-    if (mint === SOL_MINT || mint === USDC_MINT) return null;
-    try {
-      const facts = await safety.facts(mint, SAFETY_USD);
-      const rate = await prices.usdRate(currency);
-      return {
-        mint,
-        ...assess(facts, moneyWriter(rate)),
-        swap: describeSwap(facts.swap, SAFETY_USD),
-        disclaimer: SAFETY_DISCLAIMER,
-        attribution: PRICE_ATTRIBUTION,
-      };
-    } catch (error) {
-      if (error instanceof UnsupportedCurrencyError) throw error;
-      return null;
-    }
-  }
 }

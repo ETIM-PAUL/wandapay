@@ -100,3 +100,48 @@ export function judge(changes: Changes, expected: Expectation): Outcome {
       : -change(SOL_MINT);
   return { spent, received, networkCost: networkCost > 0n ? networkCost : 0n };
 }
+
+export interface PayExpectation {
+  payMint: string;
+  /** The most the payer may spend of `payMint`. */
+  maxSpend: bigint;
+}
+
+/**
+ * Checks a payment transaction only moves what the payer chose to spend, and that no other coin
+ * leaves the wallet. Spare USDC from a swap staying with the payer is fine.
+ */
+export function judgePay(
+  changes: Changes,
+  expected: PayExpectation,
+): { spent: bigint; networkCost: bigint } {
+  const { payMint, maxSpend } = expected;
+  const change = (mint: string) => changes.byMint.get(mint) ?? 0n;
+  for (const [mint, amount] of changes.byMint) {
+    if (mint !== payMint && mint !== SOL_MINT && amount < 0n) {
+      throw new SwapRefused('This payment would take a coin you did not choose');
+    }
+  }
+  const spent = -change(payMint);
+  const paysInSol = payMint === SOL_MINT;
+  if (spent > maxSpend + (paysInSol ? MAX_NETWORK_COST_LAMPORTS : 0n)) {
+    throw new SwapRefused('This payment would spend more than the quote said');
+  }
+  if (!paysInSol && -change(SOL_MINT) > MAX_NETWORK_COST_LAMPORTS) {
+    throw new SwapRefused('This payment would cost too much in SOL fees');
+  }
+  const networkCost = paysInSol ? spent - maxSpend : -change(SOL_MINT);
+  return { spent: spent > 0n ? spent : 0n, networkCost: networkCost > 0n ? networkCost : 0n };
+}
+
+/** How much of `mint` the owner's accounts gain. Used to prove the shop is paid in full. */
+export function gainedBy(simulation: Simulation, owner: string, mint: string): bigint {
+  let gained = 0n;
+  for (const entry of simulation.preTokenBalances) {
+    if (entry.owner === owner && entry.mint === mint) gained -= BigInt(entry.uiTokenAmount.amount);
+  }
+  for (const entry of simulation.postTokenBalances) {
+    if (entry.owner === owner && entry.mint === mint) gained += BigInt(entry.uiTokenAmount.amount);
+  }
+  return gained;
+}

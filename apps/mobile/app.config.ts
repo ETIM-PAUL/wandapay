@@ -46,6 +46,8 @@ const config: ExpoConfig = {
     ],
     'react-native-quick-crypto',
     ['expo-notifications', { defaultChannel: 'alerts' }],
+    // Reads NFC stickers that hold a payment link.
+    'react-native-nfc-manager',
     // The camera only reads codes: no photos are kept and nothing is recorded.
     [
       'expo-camera',

@@ -9,23 +9,16 @@ import {
   type SwapWith,
   USDC_MINT,
 } from '@wandapay/shared';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
 import { config } from '@/config';
 import { ApiError } from '@/features/api/api-client';
 import { formatMoney } from '@/features/prices/format';
+import { Choice, Line, Result } from '@/features/swap/ui';
 import { Verdict } from '@/features/token/safety-card';
 import { useToken } from '@/features/token/queries';
 import { needsAcknowledgement, quoteProblem, secondsLeft } from '@/features/swap/review';
@@ -87,7 +80,7 @@ function Swap({ mint, first }: { mint: string; first: SwapSide }) {
     );
   }
 
-  if (done) return <Result done={done} symbol={symbol} again={() => reset()} />;
+  if (done) return <Result done={done} kind="swap" again={() => reset()} />;
 
   function reset() {
     setDone(null);
@@ -287,93 +280,8 @@ function Review({
   );
 }
 
-function Line({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.line}>
-      <Text style={text.muted}>{label}</Text>
-      <Text style={[text.body, styles.value]}>{value}</Text>
-    </View>
-  );
-}
-
-function Choice({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={[styles.choice, selected && styles.chosen]}
-    >
-      <Text style={[styles.choiceText, selected && styles.chosenText]}>{label}</Text>
-    </Pressable>
-  );
-}
-
-function Result({
-  done,
-  symbol,
-  again,
-}: {
-  done: SwapSubmitResponse;
-  symbol: string;
-  again: () => void;
-}) {
-  const color =
-    done.status === 'success'
-      ? colors.accent
-      : done.status === 'failed'
-        ? colors.danger
-        : colors.warning;
-  const title =
-    done.status === 'success'
-      ? 'Swap complete'
-      : done.status === 'failed'
-        ? 'Swap failed'
-        : 'Not sure it went through';
-  return (
-    <Screen>
-      <View style={[styles.result, { borderColor: color }]} testID={`swap-${done.status}`}>
-        <Text style={[styles.resultTitle, { color }]}>{title}</Text>
-        <Text style={text.body}>{done.message}</Text>
-        {done.signature && (
-          <Text selectable style={text.mono}>
-            {done.signature}
-          </Text>
-        )}
-      </View>
-      <Button
-        title={done.status === 'success' ? 'Done' : 'Try again'}
-        onPress={done.status === 'success' ? () => router.back() : again}
-      />
-      {done.status === 'success' && (
-        <Button title={`Swap ${symbol} again`} variant="secondary" onPress={again} />
-      )}
-    </Screen>
-  );
-}
-
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.sm },
-  choice: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chosen: { backgroundColor: colors.accent, borderColor: colors.accent },
-  choiceText: { color: colors.text, fontWeight: '700' },
-  chosenText: { color: colors.onAccent },
   input: {
     color: colors.text,
     fontSize: 28,
@@ -382,17 +290,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     paddingVertical: space.sm,
   },
-  line: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
-  value: { flexShrink: 1, textAlign: 'right' },
   ack: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   ackText: { flex: 1 },
   center: { textAlign: 'center' },
-  result: {
-    backgroundColor: colors.card,
-    borderRadius: 20,
-    borderWidth: 2,
-    padding: space.md,
-    gap: space.sm,
-  },
-  resultTitle: { fontSize: 28, fontWeight: '800' },
 });

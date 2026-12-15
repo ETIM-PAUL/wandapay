@@ -1,7 +1,7 @@
 import type { SwapQuoteResponse } from '@wandapay/shared';
 import { describe, expect, it } from 'vitest';
 
-import { needsAcknowledgement, secondsLeft } from './review';
+import { needsAcknowledgement, needsPayAcknowledgement, secondsLeft } from './review';
 
 const TOKEN = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN';
 const SOL = 'So11111111111111111111111111111111111111112';
@@ -40,5 +40,18 @@ describe('swap review', () => {
     expect(secondsLeft({ expiresIn: 30 }, 1000, 1000)).toBe(30);
     expect(secondsLeft({ expiresIn: 30 }, 1000, 11_000)).toBe(20);
     expect(secondsLeft({ expiresIn: 30 }, 1000, 99_000)).toBe(0);
+  });
+});
+
+describe('payment review', () => {
+  it('asks only when paying with a token that is not known safe', () => {
+    expect(needsPayAcknowledgement({ pay: { mint: SOL }, safety: null })).toBe(false);
+    expect(needsPayAcknowledgement({ pay: { mint: TOKEN }, safety: { verdict: 'safe' } })).toBe(
+      false,
+    );
+    expect(needsPayAcknowledgement({ pay: { mint: TOKEN }, safety: { verdict: 'risky' } })).toBe(
+      true,
+    );
+    expect(needsPayAcknowledgement({ pay: { mint: TOKEN }, safety: null })).toBe(true);
   });
 });

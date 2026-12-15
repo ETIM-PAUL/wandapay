@@ -7,6 +7,7 @@ import { Linking, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
+import { NfcUnavailable, readSticker } from '@/features/pay/nfc';
 import { LookupCard, useTokenLookup } from '@/features/token/lookup';
 import { colors, space } from '@/theme';
 
@@ -21,6 +22,23 @@ export default function Scan() {
   );
   const lookup = useTokenLookup(openToken, openPayment);
   const [message, setMessage] = useState<string | null>(null);
+  const [tapping, setTapping] = useState(false);
+
+  /** Waits for an NFC sticker, then treats its link like a scanned code. */
+  const tap = useCallback(async () => {
+    setMessage(null);
+    setTapping(true);
+    try {
+      const link = await readSticker();
+      if (link) lookup.submit(link);
+    } catch (error) {
+      setMessage(
+        error instanceof NfcUnavailable ? error.message : 'We could not read that sticker.',
+      );
+    } finally {
+      setTapping(false);
+    }
+  }, [lookup]);
 
   /** A price goes to Price Lens, a ticker to the token lookup, and anything else says so. */
   const readText = useCallback(
@@ -52,6 +70,13 @@ export default function Scan() {
           setMessage(null);
           lookup.reset();
         }}
+      />
+      <Button
+        title={tapping ? 'Hold the phone to the sticker…' : 'Tap an NFC sticker'}
+        variant="secondary"
+        busy={tapping}
+        onPress={() => void tap()}
+        testID="tap-nfc"
       />
       <LookupCard lookup={lookup} title="Or paste it" />
     </Screen>
