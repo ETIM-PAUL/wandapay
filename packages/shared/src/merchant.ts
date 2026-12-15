@@ -6,6 +6,8 @@ export interface CreateChargeRequest {
   label?: string;
   /** The price in the shop's own currency. */
   fiat: { currency: string; amount: number };
+  /** Runs a loyalty card: every Nth payment from the same customer earns a free item. */
+  loyaltyEvery?: number;
 }
 
 export interface Charge {
@@ -16,6 +18,7 @@ export interface Charge {
   label: string | null;
   fiat: { currency: string; amount: number };
   createdAt: number;
+  loyaltyEvery?: number;
   /** Set once the payment is confirmed on the chain. */
   paidAt?: number;
   signature?: string;
@@ -27,6 +30,9 @@ export interface ChargesResponse {
   charges: Charge[];
   pushConfigured: boolean;
 }
+
+/** Stamps on a loyalty card, at fewest and most. */
+export const LOYALTY_RANGE = { min: 2, max: 12 } as const;
 
 /** A charge stays open this long, then the QR code stops being watched. */
 export const CHARGE_LIFETIME_HOURS = 24;

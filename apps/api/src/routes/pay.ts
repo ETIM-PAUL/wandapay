@@ -28,6 +28,7 @@ export function payRoutes(
   wallets: WalletService,
   market: MarketService,
   prices: LocalPrices,
+  onPaid: (signature: string) => void = () => undefined,
 ) {
   function fail(error: unknown, request: { log: { warn: (message: string) => void } }) {
     if (error instanceof SwapError) return { code: error.status, error: error.message };
@@ -138,6 +139,8 @@ export function payRoutes(
     if (typeof signedTransaction !== 'string' || signedTransaction.length > 4_000) {
       return reply.code(400).send({ error: 'That payment is not valid' });
     }
-    return pay.submit(signedTransaction);
+    const result = await pay.submit(signedTransaction);
+    if (result.status === 'success' && result.signature) onPaid(result.signature);
+    return result;
   });
 }

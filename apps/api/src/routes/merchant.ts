@@ -3,6 +3,7 @@ import {
   type ChargesResponse,
   type CreateChargeRequest,
   isSolanaAddress,
+  LOYALTY_RANGE,
   MAX_OPEN_CHARGES,
   USDC_MINT,
 } from '@wandapay/shared';
@@ -50,7 +51,13 @@ export function merchantRoutes(
       !(fiat.amount > 0) ||
       fiat.amount > 1e9 ||
       Math.round(fiat.amount * 100) !== fiat.amount * 100 ||
-      (body.label !== undefined && (typeof body.label !== 'string' || body.label.length > 50))
+      (body.label !== undefined && (typeof body.label !== 'string' || body.label.length > 50)) ||
+      (body.loyaltyEvery !== undefined &&
+        !(
+          Number.isInteger(body.loyaltyEvery) &&
+          body.loyaltyEvery >= LOYALTY_RANGE.min &&
+          body.loyaltyEvery <= LOYALTY_RANGE.max
+        ))
     ) {
       return reply.code(400).send({ error: 'That charge is not valid' });
     }
@@ -91,6 +98,7 @@ export function merchantRoutes(
       reference,
       label: label ?? null,
       fiat,
+      loyaltyEvery: body.loyaltyEvery,
       createdAt: Date.now(),
       device,
       deviceToken,

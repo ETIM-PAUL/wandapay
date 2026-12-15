@@ -10,6 +10,8 @@ import Fastify from 'fastify';
 import { type Cache, memoryCache } from './cache';
 import { createFcmNotifier, parseServiceAccount, silentNotifier } from './alerts/push';
 import { createAlertStore } from './alerts/store';
+import { createBubblegumMinter, parseAuthorityKey } from './receipts/minter';
+import { createReceiptService } from './receipts/service';
 import { createChargeStore } from './merchant/store';
 import { createChargeWatcher } from './merchant/watcher';
 import { createAlertWorker } from './alerts/worker';
@@ -24,6 +26,7 @@ import { createLocalPrices } from './pricing/local-price';
 import { alertRoutes } from './routes/alerts';
 import { merchantRoutes } from './routes/merchant';
 import { payRoutes } from './routes/pay';
+import { receiptRoutes } from './routes/receipts';
 import { marketRoutes } from './routes/market';
 import { priceRoutes } from './routes/prices';
 import { rwaRoutes } from './routes/rwa';
@@ -158,6 +161,21 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     notifier,
     onError: (error) => app.log.warn(error, 'Charge check'),
   });
+  const receipts = createReceiptService({
+    rpc: createRpc(config.mainnetRpcUrl, options.fetch),
+    cache,
+    charges: chargeStore,
+    minter:
+      config.receiptTree && config.receiptAuthorityKey
+        ? createBubblegumMinter({
+            rpcUrl: config.mainnetRpcUrl,
+            authorityKey: parseAuthorityKey(config.receiptAuthorityKey),
+            tree: config.receiptTree,
+          })
+        : null,
+    baseUrl: config.publicApiUrl ?? `http://localhost:${config.port}`,
+    onError: (error) => app.log.warn(error, 'Receipt'),
+  });
   // Started by the server, not here, so tests don't leave a timer running.
   const startAlerts = () => {
     if (!(config.alertIntervalSeconds > 0)) return;
@@ -205,7 +223,11 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     walletRoutes(routes, wallets, localPrices);
     rwaRoutes(routes, rwa, localPrices);
     swapRoutes(routes, swaps, verdict, localPrices);
-    payRoutes(routes, pay, verdict, wallets, market, localPrices);
+    payRoutes(routes, pay, verdict, wallets, market, localPrices, (signature) => {
+      // Minted in the background: the payer's result screen never waits for it.
+      void receipts.issue(signature).catch((error: unknown) => app.log.warn(error, 'Receipt'));
+    });
+    receiptRoutes(routes, receipts, config.publicApiUrl ?? `http://localhost:${config.port}`);
     alertRoutes(routes, alertStore, notifier);
     merchantRoutes(routes, chargeStore, localPrices, notifier);
 

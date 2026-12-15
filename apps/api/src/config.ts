@@ -17,6 +17,11 @@ export interface Config {
   jupiterApiKey?: string;
   /** Firebase service account JSON. Without it alerts are stored but no push is sent. */
   fcmServiceAccount?: string;
+  /** The Bubblegum tree receipts are minted into, and the key that owns it. Both or neither. */
+  receiptTree?: string;
+  receiptAuthorityKey?: string;
+  /** The API's public address, written into each receipt so wallets can fetch its image. */
+  publicApiUrl?: string;
   /** Seconds between alert checks; 0 turns the worker off. */
   alertIntervalSeconds: number;
   port: number;
@@ -54,6 +59,9 @@ export function loadConfig(vars: Record<string, string | undefined>): Config {
       (cluster === 'mainnet-beta' ? rpcUrl : PUBLIC_RPC_URL['mainnet-beta']),
     jupiterApiKey: vars.JUPITER_API_KEY || undefined,
     fcmServiceAccount: vars.FCM_SERVICE_ACCOUNT || undefined,
+    receiptTree: vars.RECEIPT_TREE || undefined,
+    receiptAuthorityKey: vars.RECEIPT_AUTHORITY_KEY || undefined,
+    publicApiUrl: vars.PUBLIC_API_URL?.replace(/\/$/, '') || undefined,
     alertIntervalSeconds: Number(vars.ALERT_INTERVAL_SECONDS ?? 30),
     port,
     version: vars.RENDER_GIT_COMMIT || 'local',

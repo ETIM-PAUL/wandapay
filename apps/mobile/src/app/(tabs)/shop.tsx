@@ -17,6 +17,7 @@ import { formatMoney } from '@/features/prices/format';
 import { redrawWidgets } from '@/features/widget/refresh';
 import { dayKey } from '@/features/widget/sales-view';
 import { saveSales, saveShopToken } from '@/features/widget/widget-store';
+import { Choice } from '@/features/swap/ui';
 import { useWallet } from '@/features/wallet/wallet-provider';
 import { colors, space } from '@/theme';
 
@@ -29,6 +30,7 @@ export default function Shop() {
   const [payout, setPayout] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
+  const [stamps, setStamps] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -82,6 +84,7 @@ export default function Shop() {
       const made = await create.mutateAsync({
         payout: paidTo,
         label: name.trim() || undefined,
+        loyaltyEvery: stamps ?? undefined,
         fiat: { currency, amount: Math.round(price * 100) / 100 },
       });
       setAmount('');
@@ -133,6 +136,17 @@ export default function Shop() {
           style={[styles.input, styles.price]}
           testID="shop-amount"
         />
+        <Text style={text.muted}>Loyalty card</Text>
+        <View style={styles.chips}>
+          {[null, 5, 10].map((option) => (
+            <Choice
+              key={String(option)}
+              label={option === null ? 'Off' : `Every ${option}th free`}
+              selected={stamps === option}
+              onPress={() => setStamps(option)}
+            />
+          ))}
+        </View>
         <Button
           title="Show payment code"
           busy={create.isPending}
@@ -142,7 +156,8 @@ export default function Shop() {
         />
         {problem && <Text style={text.error}>{problem}</Text>}
         <Text style={text.muted}>
-          The customer pays in any token. You receive the exact price in USDC.
+          The customer pays in any token. You receive the exact price in USDC, and they get an NFT
+          receipt in their wallet.
         </Text>
       </Card>
 
@@ -288,5 +303,6 @@ const styles = StyleSheet.create({
   },
   price: { fontSize: 24, fontWeight: '700' },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
+  chips: { flexDirection: 'row', gap: space.sm },
   paid: { color: colors.accent, fontWeight: '700' },
 });
