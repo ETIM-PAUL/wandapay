@@ -158,3 +158,16 @@ describe('pay service', () => {
     });
   });
 });
+
+describe('relay protection', () => {
+  it('refuses to send a payment this service did not build', async () => {
+    const service = createPayService({
+      rpc: vi.fn() as never,
+      issued: { remember: async () => undefined, has: async () => false },
+      usdPrice: async () => 1,
+      decimals: async () => 6,
+      fiatToUsd: async () => 1,
+    });
+    await expect(service.submit('AAAA')).resolves.toMatchObject({ status: 'failed' });
+  });
+});

@@ -4,6 +4,7 @@ import type { RewindPeriod, RewindResponse } from '@wandapay/shared';
 import { getPushToken } from '@/features/alerts/use-alerts';
 import { ApiError } from '@/features/api/api-client';
 import { useApi } from '@/features/api/use-api';
+import { requireIdentity } from '@/features/lock/confirm';
 import { useCurrency } from '@/features/currency/currency-provider';
 
 export function useRewind(address: string, period: RewindPeriod) {
@@ -21,7 +22,12 @@ export function useRewind(address: string, period: RewindPeriod) {
 export function useTurnOnMoments(address: string) {
   const api = useApi();
   return useMutation({
-    mutationFn: async () =>
-      api.post('/v1/moments/register', { deviceToken: await getPushToken(), wallet: address }),
+    mutationFn: async () => {
+      await requireIdentity('Confirm to turn on Moments');
+      return api.post('/v1/moments/register', {
+        deviceToken: await getPushToken(),
+        wallet: address,
+      });
+    },
   });
 }

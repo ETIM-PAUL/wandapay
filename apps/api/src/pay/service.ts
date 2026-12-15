@@ -19,6 +19,7 @@ import {
 import type { Rpc } from '../wallet/rpc';
 import { gainedBy, judgePay, type Simulation, SwapRefused, walletChanges } from '../swap/guard';
 import { SwapError } from '../swap/service';
+import type { IssuedLedger } from './issued';
 import {
   buildTransaction,
   createUsdcAccount,
@@ -47,6 +48,8 @@ interface Build {
 }
 
 export interface PayServiceOptions {
+  /** Remembers the payments built here, so only those can be sent. Always set in the app. */
+  issued?: IssuedLedger;
   rpc: Rpc;
   apiKey?: string;
   fetch?: typeof fetch;
@@ -307,6 +310,7 @@ export function createPayService(options: PayServiceOptions) {
         throw error;
       }
 
+      await options.issued?.remember(transaction);
       const payDecimals = payWith === USDC_MINT ? USDC_DECIMALS : await decimals(payWith);
       const price = payWith === USDC_MINT ? 1 : await usdPrice(payWith);
       return {
@@ -324,6 +328,14 @@ export function createPayService(options: PayServiceOptions) {
 
     /** Sends the wallet-signed payment and waits for the chain to confirm it. */
     async submit(signedTransaction: string): Promise<SwapSubmitResponse> {
+      // Not an open relay: only a payment built and checked here a few minutes ago goes out.
+      if (options.issued && !(await options.issued.has(signedTransaction))) {
+        return {
+          status: 'failed',
+          message:
+            'This payment was not prepared by Wandapay, or its quote expired. Nothing was taken.',
+        };
+      }
       let signature: string;
       try {
         signature = await rpc<string>('sendTransaction', [

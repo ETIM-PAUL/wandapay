@@ -45,7 +45,9 @@ export type TokenInput =
 const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
 /** True for a base58 string that decodes to exactly 32 bytes, as every Solana address does. */
-export function isSolanaAddress(value: string): boolean {
+export function isSolanaAddress(value: unknown): boolean {
+  // Request bodies are untrusted: anything that is not a string is simply not an address.
+  if (typeof value !== 'string') return false;
   if (value.length < 32 || value.length > 44) return false;
   const bytes: number[] = [];
   for (const char of value) {

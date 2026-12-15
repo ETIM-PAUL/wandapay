@@ -11,6 +11,7 @@ import type {
 import { getPushToken } from '@/features/alerts/use-alerts';
 import { ApiError } from '@/features/api/api-client';
 import { useApi } from '@/features/api/use-api';
+import { requireIdentity } from '@/features/lock/confirm';
 import { useCurrency } from '@/features/currency/currency-provider';
 
 export function useWhatIf(
@@ -45,8 +46,13 @@ export function useStartPlan() {
   const api = useApi();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (plan: Omit<CreatePlanRequest, 'deviceToken'>) =>
-      api.post<RecurringPlan>('/v1/recurring', { ...plan, deviceToken: await getPushToken() }),
+    mutationFn: async (plan: Omit<CreatePlanRequest, 'deviceToken'>) => {
+      await requireIdentity('Confirm to start this recurring buy');
+      return api.post<RecurringPlan>('/v1/recurring', {
+        ...plan,
+        deviceToken: await getPushToken(),
+      });
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['plans'] }),
   });
 }
@@ -55,8 +61,10 @@ export function useStopPlan() {
   const api = useApi();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) =>
-      api.delete(`/v1/recurring/${id}`, { 'x-device-token': await getPushToken() }),
+    mutationFn: async (id: string) => {
+      await requireIdentity('Confirm to stop this recurring buy');
+      return api.delete(`/v1/recurring/${id}`, { 'x-device-token': await getPushToken() });
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['plans'] }),
   });
 }

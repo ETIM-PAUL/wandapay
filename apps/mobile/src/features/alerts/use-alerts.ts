@@ -5,6 +5,7 @@ import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { useApi } from '@/features/api/use-api';
+import { requireIdentity } from '@/features/lock/confirm';
 
 /** Why this phone cannot receive alerts, in words for the user. */
 export class PushUnavailable extends Error {}
@@ -55,8 +56,10 @@ export function useCreateAlert() {
   const api = useApi();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (alert: Omit<CreateAlertRequest, 'deviceToken'>) =>
-      api.post<Alert>('/v1/alerts', { ...alert, deviceToken: await getPushToken() }),
+    mutationFn: async (alert: Omit<CreateAlertRequest, 'deviceToken'>) => {
+      await requireIdentity('Confirm to add this alert');
+      return api.post<Alert>('/v1/alerts', { ...alert, deviceToken: await getPushToken() });
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['alerts'] }),
   });
 }
@@ -65,8 +68,10 @@ export function useDeleteAlert() {
   const api = useApi();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) =>
-      api.delete(`/v1/alerts/${id}`, { [DEVICE_HEADER]: await getPushToken() }),
+    mutationFn: async (id: string) => {
+      await requireIdentity('Confirm to delete this alert');
+      return api.delete(`/v1/alerts/${id}`, { [DEVICE_HEADER]: await getPushToken() });
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['alerts'] }),
   });
 }

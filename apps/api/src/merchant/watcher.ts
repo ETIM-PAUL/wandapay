@@ -11,6 +11,7 @@ interface TokenBalance {
 }
 
 interface ParsedTransaction {
+  blockTime?: number | null;
   meta: {
     err: unknown;
     preTokenBalances?: TokenBalance[];
@@ -67,6 +68,15 @@ export function createChargeWatcher(options: WatcherOptions) {
         { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' },
       ]);
       if (!transaction) continue;
+      // A reference is random per charge, so no older payment can carry it. Still, a charge must
+      // never be settled by a payment made before it existed.
+      if (transaction.blockTime && transaction.blockTime * 1000 < charge.createdAt - 60_000)
+        continue;
+      // One payment settles one charge: a transaction naming two references pays only once.
+      const reused = (await store.all()).some(
+        (other) => other.id !== charge.id && other.signature === entry.signature,
+      );
+      if (reused) continue;
       const gained = usdcGained(transaction, charge.payout);
       // Short of the price: this is some other payment, or a partial one. It does not count.
       if (gained < BigInt(charge.minUnits)) continue;

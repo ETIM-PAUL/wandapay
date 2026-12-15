@@ -6,6 +6,9 @@ const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 const WALLET = 'mvines9iiHiQTysrwkJjGf2gb9Ex9jXJX8ns3qwf2kN';
 
 describe('isSolanaAddress', () => {
+  it('is false, not a crash, for anything that is not a string', () => {
+    for (const value of [undefined, null, 5, {}, []]) expect(isSolanaAddress(value)).toBe(false);
+  });
   it('accepts 32-byte base58 addresses only', () => {
     expect(isSolanaAddress(BONK)).toBe(true);
     expect(isSolanaAddress(SOL_MINT)).toBe(true);

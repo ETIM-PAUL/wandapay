@@ -94,6 +94,21 @@ describe('charge watcher', () => {
     expect(send).toHaveBeenCalledOnce();
   });
 
+  it('lets one payment settle only one charge', async () => {
+    const { store, watcher: w } = watcher(transaction('0', '3000000'));
+    await store.add(charge({ id: 'c1' }));
+    await store.add(charge({ id: 'c2' }));
+    expect(await w.check()).toBe(1);
+    expect((await store.all()).filter((c) => c.paidAt !== undefined)).toHaveLength(1);
+  });
+
+  it('ignores a payment made before the charge existed', async () => {
+    const old = { ...transaction('0', '3000000'), blockTime: Math.floor(Date.now() / 1000) - 3600 };
+    const { store, watcher: w } = watcher(old as never);
+    await store.add(charge());
+    expect(await w.check()).toBe(0);
+  });
+
   it('ignores a payment that falls short of the price', async () => {
     const { store, send, watcher: w } = watcher(transaction('0', '1000000'));
     await store.add(charge());

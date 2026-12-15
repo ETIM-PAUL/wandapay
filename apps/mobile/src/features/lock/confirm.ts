@@ -11,3 +11,10 @@ export async function confirmIdentity(reason: string): Promise<boolean> {
   const result = await LocalAuthentication.authenticateAsync({ promptMessage: reason });
   return result.success;
 }
+
+/** Like confirmIdentity, but throws with words for the user, for use inside a mutation. */
+export async function requireIdentity(reason: string): Promise<void> {
+  if (!(await confirmIdentity(reason))) {
+    throw new Error('Confirm with your fingerprint or screen lock to do this.');
+  }
+}

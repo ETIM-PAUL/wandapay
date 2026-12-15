@@ -48,6 +48,7 @@ import { createMintReader } from './safety/chain';
 import { createSafetyService } from './safety/service';
 import { createSwapTester } from './safety/swap';
 import { createSwapService } from './swap/service';
+import { createIssuedLedger } from './pay/issued';
 import { createPayService } from './pay/service';
 import { createVerdict } from './safety/verdict';
 import { tokenRoutes } from './routes/tokens';
@@ -79,6 +80,8 @@ export function buildApp(config: Config, options: AppOptions = {}) {
   const app = Fastify({
     logger: options.logger ?? false,
     trustProxy: (_address, hop) => hop === 0,
+    // No request here is large: a signed transaction is under 2 KB.
+    bodyLimit: 64 * 1024,
   });
   const cache = options.cache ?? memoryCache();
   const usage = createUsage();
@@ -127,6 +130,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
 
   const verdict = createVerdict(safety, localPrices);
   const pay = createPayService({
+    issued: createIssuedLedger(cache),
     rpc: createRpc(config.mainnetRpcUrl, options.fetch),
     apiKey: config.jupiterApiKey,
     fetch: options.fetch,
@@ -234,6 +238,27 @@ export function buildApp(config: Config, options: AppOptions = {}) {
         .send({ error: `${CURRENCY_HEADER} must be a 3-letter currency code such as NGN` });
     }
     request.currency = currency;
+  });
+
+  // Added before the limiter, so it sees each route's settings first.
+  // Routes that call paid services or create records get a tighter limit than reads.
+  const TIGHT = [
+    ['POST', '/v1/swap/quote'],
+    ['POST', '/v1/swap/submit'],
+    ['POST', '/v1/pay/quote'],
+    ['POST', '/v1/pay/submit'],
+    ['POST', '/v1/alerts'],
+    ['POST', '/v1/merchant/charges'],
+    ['POST', '/v1/recurring'],
+    ['POST', '/v1/moments/register'],
+    ['POST', '/v1/actions/pay'],
+    ['POST', '/v1/actions/buy'],
+  ];
+  app.addHook('onRoute', (route) => {
+    const methods = [route.method].flat();
+    if (TIGHT.some(([method, url]) => methods.includes(method as never) && route.url === url)) {
+      route.config = { ...route.config, rateLimit: { max: 20, timeWindow: 60_000 } };
+    }
   });
 
   // Routes go inside a plugin registered after the limiter, so the limit applies to them.
