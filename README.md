@@ -57,6 +57,118 @@ Crypto apps show prices in dollars and assume you trade for a living. For most p
 - **Seeker Connect** for wallet connection, **home-screen widgets** (balance and sales), **NFC**, and **`solana:` deep links** from other apps.
 - **Biometric lock.** The app opens behind your fingerprint or screen lock and asks again before sensitive changes. The lock only protects the app. It never touches keys.
 
+## Screenshots
+
+From the release build on an Android emulator, with a real wallet connected, mainnet data and the app's own currency.
+
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/home.png" width="200" alt="Home: total balance in naira, today's change, and the tokens you hold" /><br /><sub><b>Home</b>: your balance in naira and what moved today</sub></td>
+    <td align="center"><img src="screenshots/markets.png" width="200" alt="Markets: search, stocks and real assets, alerts" /><br /><sub><b>Markets</b>: search, real assets, alerts</sub></td>
+    <td align="center"><img src="screenshots/token.png" width="200" alt="Token page with price in naira and the safety verdict" /><br /><sub><b>Token</b>: price in naira and the safety verdict</sub></td>
+    <td align="center"><img src="screenshots/token-safety.png" width="200" alt="Token page: alerts, price chart and liquidity" /><br /><sub><b>Token, lower down</b>: alerts, chart, liquidity</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/pay.png" width="200" alt="Pay: scan or tap to pay a shop" /><br /><sub><b>Pay</b>: scan or tap a shop's code</sub></td>
+    <td align="center"><img src="screenshots/shop.png" width="200" alt="Shop: create a charge in naira, payout wallet and loyalty" /><br /><sub><b>Shop</b>: charge in naira, loyalty, payout wallet</sub></td>
+    <td align="center"><img src="screenshots/rewind.png" width="200" alt="Rewind: weekly recap cards, trader badges, Moments" /><br /><sub><b>Rewind</b>: weekly recap, badges, Moments</sub></td>
+    <td align="center"><img src="screenshots/whatif.png" width="200" alt="What If: saving a fixed amount weekly, and Start it now" /><br /><sub><b>What If</b>: "if you had saved weekly", Start it now</sub></td>
+  </tr>
+</table>
+
+## Every screen, in detail
+
+The app has five tabs (Home, Markets, Rewind, Pay, Shop) and a **Scan** button at the top right of each one. Every screen ends with "Data by CoinGecko API. Not financial advice." and links to the privacy policy and terms.
+
+### Onboarding
+- Picks your display currency from your SIM card, network or region, and shows the guess so you can change it. Supports 30+ currencies including NGN, GHS, KES, ZAR, EGP, XOF, USD, EUR and GBP.
+- The currency is sent to the API with every request, so every price and total arrives already converted.
+
+### Home
+- Total balance, 24 hour change and profit and loss in your currency, with a per-token list (balance, value, 24 hour move).
+- Today's buys and sells, and profit from sales against what you still hold.
+- A **Seeker Genesis** perks card, shown only to holders of the Genesis Token.
+- **Connect wallet** through Seeker Connect. The screen lock or fingerprint can lock the app when it opens and after a few minutes in the background.
+- Home-screen widgets: **Balance** (spendable SOL and dollar coins, total, top mover, Scan button) and **Sales** (today's takings for shops).
+
+### Scan
+- Camera reads QR codes. A token QR opens the token page; a Solana Pay QR opens the pay screen.
+- **Price Lens** reads a price tag in the camera and shows it in SOL or USDC.
+- **Tap**: reads an NFC sticker holding a payment link.
+- You can also paste an address, ticker, CoinGecko ID, token link or Solana Pay link.
+
+### Token page
+- Price in your currency, 24 hour move, chart (1 day, 1 week, 1 month, 1 year), liquidity, volume, pool count and age, recent buy and sell pressure.
+- **Safety verdict** (safe, caution, risky) with plain reasons and the line "A guide, not financial advice."
+- **Buy** and **Sell**, **What if you had bought**, **Share a buy link** (Blink), and **price alerts**.
+
+### Swap
+- Buy or sell with SOL or USDC. Review card: what you pay, what you receive, the minimum you receive, network cost, slippage, price impact and a 30 second countdown.
+- Slippage choices 0.5%, 1% and 3% (limit 5%). Risky or unchecked tokens need an extra confirmation switch before a buy.
+- Swaps run on mainnet builds only.
+
+### Pay (scan or tap to pay a shop)
+- Shows what the shop asks for, in the shop's currency and in USDC.
+- Offers the tokens you hold, best first, with the reason ("covers it with room to spare, deep liquidity, up 6% today"). USDC pays with no swap.
+- One transaction swaps if needed and pays the exact amount. You see what you spend, what the shop receives, the spare change and the network cost, then sign in your wallet.
+- A receipt NFT and loyalty stamp follow in the background.
+
+### Shop
+- Enter a name and a price in your currency. Wandapay creates a Solana Pay charge for the right amount of USDC.
+- **Charge screen**: a QR code, live status (waiting, paid), the transaction, **Write to an NFC sticker** and **Share as a Blink**.
+- **Loyalty**: off, every 5th or every 10th purchase earns a reward.
+- **Payout wallet**: where payments go. Changing it asks for your fingerprint.
+- Sales list and today's total, with a push for every payment.
+
+### Rewind
+- Swipeable cards on soft fields: your week, trades and volume, best move, profit and loss, favourite token.
+- In December, a **Crypto Wrapped** switch for the year edition.
+- **Trader badges**: Diamond Hands, Dip Sniper, Stablecoin Saver, Quick Flipper, Explorer, plus Seeker Genesis.
+- **Moments**: all-time high, up 50% since you bought, one-year anniversary. **Turn on Moments** registers the phone for pushes, including "Your Weekly Rewind is ready" on Sunday evenings.
+- **Share** a recap as text that credits CoinGecko.
+
+### What If
+- Pick "saved weekly" or "bought once", 90, 180 or 365 days, and an amount in your currency. The answer is one sentence with the value now and the gain or loss.
+- **Start it now**: daily, weekly, 14 or 30 day reminders. Each reminder opens the buy screen ready to review. Stop a plan any time.
+
+### Alerts
+- Price above or below, liquidity below, top-10 holders above. Up to 20 per phone. Push when one fires. Adding or deleting asks for your fingerprint.
+
+### Markets and real assets
+- Search by name or ticker, or paste an address or link.
+- **Real assets**: tokenized stocks, funds, treasuries and gold on Solana, each with its premium or discount to the real asset and its liquidity.
+
+### Privacy policy and terms
+- Plain-language policy and terms inside the app, reached from every footer.
+
+## API reference
+
+All routes return JSON, accept `x-wandapay-currency` (for example `NGN`) and are rate limited.
+
+| Route | What it does |
+| --- | --- |
+| `GET /health` | Status, environment, cluster, version |
+| `GET /v1/prices` | Prices for coins (`ids`) and tokens (`mints`) in the requested currency |
+| `GET /v1/tokens/resolve` | Turns an address, ticker, ID or link into one token record |
+| `GET /v1/tokens/:mint/market` | Liquidity, volume, pools, activity |
+| `GET /v1/tokens/:mint/chart` | Candles for 1D, 1W, 1M, 1Y |
+| `GET /v1/tokens/:mint/safety` | Safe, caution or risky with reasons |
+| `GET /v1/tokens/:mint/whatif` | What If result (hold or weekly) |
+| `GET /v1/wallets/:address` | Holdings, value, profit and loss |
+| `GET /v1/wallets/:address/trades` | Trade history |
+| `GET /v1/wallets/:address/rewind` | Weekly or yearly recap, Moments, badges |
+| `GET /v1/rwa` | Tokenized real-world assets |
+| `POST /v1/swap/quote`, `/v1/swap/submit` | Simulated swap quote, then send the signed swap |
+| `GET /v1/pay/options`, `POST /v1/pay/quote`, `/v1/pay/submit` | Payment options, simulated payment, send the signed payment |
+| `GET`, `POST`, `DELETE /v1/alerts` | Price, liquidity and holder alerts |
+| `POST`, `GET /v1/merchant/charges` | Create and list shop charges |
+| `GET /v1/receipts/:signature.json` and `.svg` | NFT receipt metadata and image |
+| `POST /v1/moments/register` | Register a phone for Moments and the Sunday Rewind |
+| `POST`, `GET`, `DELETE /v1/recurring` | Recurring-buy reminders |
+| `GET /v1/perks/:address` | Seeker Genesis Token perks |
+| `GET`, `POST /v1/actions/pay` and `/v1/actions/buy` | Solana Actions (Blinks) |
+| `GET /v1/usage` | CoinGecko calls and cache use (not in production) |
+
 ## How CoinGecko API is used
 
 CoinGecko is the data layer, and the API server is the only place its key lives.
