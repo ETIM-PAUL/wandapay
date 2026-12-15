@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { shareBuyBlink } from '@/features/links/share';
 import { Card, Screen, text } from '@/components/screen';
 import { formatChange, formatPrice } from '@/features/prices/format';
 import { useFiatPrices } from '@/features/prices/use-fiat-prices';
@@ -70,6 +71,14 @@ function Token({ mint }: { mint: string }) {
         onPress={() => router.push({ pathname: '/whatif/[mint]', params: { mint } })}
         testID="token-whatif"
       />
+      {query.data ? (
+        <Button
+          title="Share a buy link"
+          variant="secondary"
+          onPress={() => void shareBuyBlink(mint, query.data.token.symbol.toUpperCase())}
+          testID="token-blink"
+        />
+      ) : null}
       {query.data && <AlertCard mint={mint} symbol={query.data.token.symbol} />}
       <ChartCard mint={mint} />
       <MarketCard mint={mint} />

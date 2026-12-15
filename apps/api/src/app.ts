@@ -36,6 +36,9 @@ import { walletRoutes } from './routes/wallet';
 import { createRewindService } from './rewind/service';
 import { createRewindDevices, createRewindWorker } from './rewind/worker';
 import { rewindRoutes } from './routes/rewind';
+import { createGenesisLookup, createPerksService } from './perks/service';
+import { actionRoutes } from './routes/actions';
+import { perksRoutes } from './routes/perks';
 import { createPlanStore } from './recurring/store';
 import { createPlanWorker } from './recurring/worker';
 import { whatIfRoutes } from './routes/whatif';
@@ -177,6 +180,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     cache,
     onError: (error) => app.log.warn(error, 'Rewind check'),
   });
+  const perks = createPerksService(createGenesisLookup(config.mainnetRpcUrl), cache);
   const whatIf = createWhatIfService({ client, coinList, cache });
   const planStore = createPlanStore(cache);
   const planWorker = createPlanWorker({
@@ -258,6 +262,14 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     merchantRoutes(routes, chargeStore, localPrices, notifier);
     rewindRoutes(routes, rewind, rewindDevices, localPrices);
     whatIfRoutes(routes, whatIf, planStore, localPrices, notifier);
+    perksRoutes(routes, perks);
+    actionRoutes(
+      routes,
+      swaps,
+      pay,
+      verdict,
+      config.publicApiUrl ?? `http://localhost:${config.port}`,
+    );
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
   });

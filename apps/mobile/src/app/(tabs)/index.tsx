@@ -11,6 +11,7 @@ import { useApi } from '@/features/api/use-api';
 import { currencyOption } from '@/features/currency/currencies';
 import { useCurrency } from '@/features/currency/currency-provider';
 import { useAppLock } from '@/features/lock/app-lock-provider';
+import { PerksCard } from '@/features/perks/perks-card';
 import { PortfolioCards } from '@/features/portfolio/portfolio-cards';
 import { SolPriceCard } from '@/features/prices/sol-price-card';
 import { describeWalletError, shortAddress } from '@/features/wallet/wallet-errors';
@@ -48,6 +49,7 @@ export default function Home() {
         </Card>
       )}
 
+      <PerksCard />
       {account && <PortfolioCards key={account.address} address={account.address} />}
       <SolPriceCard />
       {account && <WidgetCard />}

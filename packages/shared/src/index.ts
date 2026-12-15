@@ -70,3 +70,4 @@ export * from './rewind';
 export * from './badges';
 export * from './whatif';
 export * from './recurring';
+export * from './actions';

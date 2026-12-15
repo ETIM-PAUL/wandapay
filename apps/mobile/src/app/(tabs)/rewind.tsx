@@ -15,6 +15,7 @@ import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
 import { useCurrency } from '@/features/currency/currency-provider';
 import { isWrappedSeason, shareText, storyCards } from '@/features/rewind/cards';
+import { usePerks } from '@/features/perks/use-perks';
 import { useRewind, useTurnOnMoments } from '@/features/rewind/use-rewind';
 import { useWallet } from '@/features/wallet/wallet-provider';
 import { colors, space } from '@/theme';
@@ -26,11 +27,12 @@ function Rewind({ address }: { address: string }) {
   const [period, setPeriod] = useState<RewindPeriod>('week');
   const { data, isPending, error, refetch } = useRewind(address, period);
   const moments = useTurnOnMoments(address);
+  const perks = usePerks(address);
   const cardWidth = width - space.md * 2;
 
   return (
     <Screen>
-      {isWrappedSeason(now) ? (
+      {isWrappedSeason(now) || perks.data?.genesis ? (
         <View style={styles.row}>
           <Button
             title="This week"
@@ -84,9 +86,15 @@ function Rewind({ address }: { address: string }) {
               ))}
             </Card>
           ) : null}
-          {data.badges.length > 0 ? (
+          {data.badges.length > 0 || perks.data?.genesis ? (
             <Card>
               <Text style={text.heading}>Your trader badges</Text>
+              {perks.data?.genesis ? (
+                <View style={styles.moment}>
+                  <Text style={text.body}>Seeker Genesis</Text>
+                  <Text style={text.muted}>You hold a Seeker Genesis Token.</Text>
+                </View>
+              ) : null}
               {data.badges.map((badge) => (
                 <View key={badge.id} style={styles.moment}>
                   <Text style={text.body}>{badge.name}</Text>

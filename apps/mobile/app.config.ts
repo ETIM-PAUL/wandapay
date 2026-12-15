@@ -34,6 +34,14 @@ const config: ExpoConfig = {
     ...(process.env.GOOGLE_SERVICES_FILE
       ? { googleServicesFile: process.env.GOOGLE_SERVICES_FILE }
       : {}),
+    // Solana Pay links ("solana:...") from other apps and web pages open Wandapay's payment screen.
+    intentFilters: [
+      {
+        action: 'VIEW',
+        category: ['BROWSABLE', 'DEFAULT'],
+        data: [{ scheme: 'solana' }],
+      },
+    ],
     blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
     predictiveBackGestureEnabled: false,
   },

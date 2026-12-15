@@ -4,6 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
+import { sharePayBlink } from '@/features/links/share';
 import { QrCode } from '@/features/merchant/qr-code';
 import { writeSticker } from '@/features/merchant/nfc-write';
 import { useCharges } from '@/features/merchant/use-merchant';
@@ -78,6 +79,12 @@ export default function ChargeScreen() {
             busy={writing}
             onPress={() => void write()}
             testID="write-nfc"
+          />
+          <Button
+            title="Share as a Blink"
+            variant="secondary"
+            onPress={() => void sharePayBlink(charge.link, charge.label ?? null)}
+            testID="share-blink"
           />
           {message && <Text style={text.muted}>{message}</Text>}
         </>
