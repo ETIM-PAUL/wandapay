@@ -6,6 +6,7 @@
     "@expo/metro-runtime": "~58.0.19",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-ml-kit/text-recognition": "^2.0.0",
     "@react-navigation/native": "^7.5.3",
     "@solana-mobile/seeker-connect-react-native": "^0.2.0",
     "@solana/kit": "^8.6.0",

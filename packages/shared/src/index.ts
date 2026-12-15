@@ -63,3 +63,4 @@ export * from './wallet';
 export * from './rwa';
 export * from './swap';
 export * from './alerts';
+export * from './scan';

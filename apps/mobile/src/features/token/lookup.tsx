@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import type { ResolveResponse } from '@wandapay/shared';
+import { parsePayRequest, type ResolveResponse } from '@wandapay/shared';
 import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput } from 'react-native';
 
@@ -12,7 +12,11 @@ import { colors, space } from '@/theme';
 import { readScanInput } from './scan-input';
 
 /** Finds the token a scanned or typed string means, then hands its address to `onFound`. */
-export function useTokenLookup(onFound: (mint: string) => void) {
+export function useTokenLookup(
+  onFound: (mint: string) => void,
+  /** Called with a Solana Pay link that can be paid. Without it the token is offered instead. */
+  onPayment?: (request: string) => void,
+) {
   const api = useApi();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -55,10 +59,13 @@ export function useTokenLookup(onFound: (mint: string) => void) {
     (raw: string) => {
       const input = readScanInput(raw);
       if (input.kind === 'token') return void find(input.query);
+      if (input.kind === 'payment' && onPayment && parsePayRequest(input.query)) {
+        return onPayment(input.query);
+      }
       setPayment(input.kind === 'payment' ? input.query : null);
       setError(input.kind === 'unknown' ? input.message : null);
     },
-    [find],
+    [find, onPayment],
   );
 
   const reset = useCallback(() => {

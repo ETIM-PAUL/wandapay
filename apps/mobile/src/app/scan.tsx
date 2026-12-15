@@ -1,6 +1,8 @@
+import TextRecognition from '@react-native-ml-kit/text-recognition';
+import { readCameraText } from '@wandapay/shared';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -13,7 +15,30 @@ export default function Scan() {
     (mint: string) => router.replace({ pathname: '/token/[mint]', params: { mint } }),
     [],
   );
-  const lookup = useTokenLookup(openToken);
+  const openPayment = useCallback(
+    (request: string) => router.replace({ pathname: '/pay', params: { request } }),
+    [],
+  );
+  const lookup = useTokenLookup(openToken, openPayment);
+  const [message, setMessage] = useState<string | null>(null);
+
+  /** A price goes to Price Lens, a ticker to the token lookup, and anything else says so. */
+  const readText = useCallback(
+    (raw: string) => {
+      const scan = readCameraText(raw);
+      if (scan.kind === 'price') {
+        router.replace({
+          pathname: '/lens',
+          params: { amount: String(scan.price.amount), currency: scan.price.currency },
+        });
+      } else if (scan.kind === 'ticker') {
+        lookup.submit(`$${scan.ticker}`);
+      } else {
+        setMessage('We could not find a price or a token name. Move closer and try again.');
+      }
+    },
+    [lookup],
+  );
 
   return (
     <Screen>
@@ -21,7 +46,12 @@ export default function Scan() {
         // Paused while a result is on screen, so the same code is not read again and again.
         paused={lookup.busy || lookup.error !== null || lookup.payment !== null}
         onCode={lookup.submit}
-        onAgain={lookup.reset}
+        onText={readText}
+        message={message}
+        onAgain={() => {
+          setMessage(null);
+          lookup.reset();
+        }}
       />
       <LookupCard lookup={lookup} title="Or paste it" />
     </Screen>
@@ -31,14 +61,39 @@ export default function Scan() {
 function Camera({
   paused,
   onCode,
+  onText,
+  message,
   onAgain,
 }: {
   paused: boolean;
   onCode: (value: string) => void;
+  onText: (text: string) => void;
+  message: string | null;
   onAgain: () => void;
 }) {
   const [permission, requestPermission] = useCameraPermissions();
   const [failed, setFailed] = useState(false);
+  const camera = useRef<CameraView>(null);
+  const [reading, setReading] = useState(false);
+
+  async function readTextOnScreen() {
+    if (!camera.current || reading) return;
+    setReading(true);
+    try {
+      // A small, unprocessed picture: it is only read for text, never kept or sent anywhere.
+      const picture = await camera.current.takePictureAsync({
+        quality: 0.5,
+        skipProcessing: true,
+        shutterSound: false,
+      });
+      const result = await TextRecognition.recognize(picture.uri);
+      onText(result.text);
+    } catch {
+      onText('');
+    } finally {
+      setReading(false);
+    }
+  }
 
   if (!permission) return null;
 
@@ -72,6 +127,7 @@ function Camera({
     <View style={styles.wrap}>
       <View style={styles.frame}>
         <CameraView
+          ref={camera}
           style={styles.camera}
           barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
           onBarcodeScanned={paused ? undefined : ({ data }) => onCode(data)}
@@ -81,8 +137,20 @@ function Camera({
       {paused ? (
         <Button title="Scan again" variant="secondary" onPress={onAgain} />
       ) : (
-        <Text style={[text.muted, styles.hint]}>Point at a token or payment QR code.</Text>
+        <>
+          <Text style={[text.muted, styles.hint]}>
+            Point at a token or payment QR code, or read a price tag.
+          </Text>
+          <Button
+            title="Read a price or token name"
+            variant="secondary"
+            busy={reading}
+            onPress={() => void readTextOnScreen()}
+            testID="read-text"
+          />
+        </>
       )}
+      {message && <Text style={text.error}>{message}</Text>}
     </View>
   );
 }
