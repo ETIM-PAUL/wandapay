@@ -109,6 +109,7 @@ const config: ExpoConfig = {
     appEnv,
     // Swaps happen on mainnet. A dev build is on devnet unless this says otherwise.
     solanaCluster: process.env.SOLANA_CLUSTER,
+    supportEmail: process.env.SUPPORT_EMAIL,
     apiUrl: process.env.API_URL || 'http://10.0.2.2:3000',
     // Wallets show this to the user when the app asks to connect. Mobile Wallet Adapter
     // needs an absolute https URI; replace it once the Wandapay domain is settled.

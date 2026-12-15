@@ -98,15 +98,18 @@ Data by CoinGecko API.
 
 ## In the app
 
-- **Home**, once a wallet is connected: total balance in your currency, the price-driven change over 24 hours, profit from sales and on what you hold, today's biggest moves and trades, and each token (tap one for its page). Balances are always read from mainnet. Alerts are not built yet.
-- **Scan** (top right of every tab) reads a QR code with the camera, or takes a pasted address, ticker or token link, and opens the token.
-- **Token page**: price, safety verdict, price chart and liquidity in your currency. Setting an alert and buying are not built yet.
-- **Markets**: search Solana tokens by name or ticker, or paste an address or link. `node apps/api/scripts/check-token-page.mjs` checks that 50 tokens open a full page (needs a CoinGecko key).
-- **Home-screen widget**, small or wide: spendable balance (SOL and dollar coins), total, top mover and a Scan button. Android refreshes it about every 30 minutes. Amounts can be hidden from Home. The widget is native code, so rebuild the app after pulling it.
-- **Stocks and real assets** (from Markets): tokenized shares, funds, treasuries and gold with a Solana token, each token's liquidity and how far it is from the average of all tokens tracking the same asset. CoinGecko gives no stock exchange price, so that is not compared.
-- Paying from a scanned Solana Pay request, and reading price tags, are not built yet.
+- **Home**: total balance in your currency, 24 hour change, profit and loss, a Seeker Genesis perks card for holders, and the home-screen widgets.
+- **Scan** (top right of every tab): QR codes, price tags (Price Lens), NFC stickers and pasted addresses or Solana Pay links.
+- **Token page**: price, safety verdict, chart, liquidity, Buy and Sell (Jupiter swaps, simulated and shown before you sign), alerts, What If, and a shareable buy link (Solana Blink).
+- **Markets** and **Stocks and real assets**: search, trending, tokenized shares, funds and treasuries.
+- **Pay**: scan or tap a shop's Solana Pay code and pay with any token you hold. The shop receives exact USDC. Payments mint an NFT receipt and loyalty stamps.
+- **Shop**: merchant mode with QR and NFC charges, payment alerts, a sales widget and loyalty settings.
+- **Rewind**: swipeable weekly recap (Crypto Wrapped in December), trader badges, Moments pushes, and What If with "Start it now" recurring-buy reminders (you sign every buy).
+- Every screen ends with "Data by CoinGecko API", a not-financial-advice note and links to the privacy policy and terms (`apps/mobile/src/features/legal/text.ts`).
 
-On the emulator, open a token directly with `adb shell am start -a android.intent.action.VIEW -d wandapay-dev://token/<address>`.
+On the emulator, open a screen directly with `adb shell am start -a android.intent.action.VIEW -d wandapay-dev://token/<address>`.
+
+Never commit secrets: keys live in `apps/api/.env` (see `.env.example`), and the app holds no key at all.
 
 ## Environments
 

@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { colors, space } from '@/theme';
 
@@ -12,7 +13,31 @@ export function Screen({ children }: PropsWithChildren) {
       keyboardShouldPersistTaps="handled"
     >
       {children}
+      <Footer />
     </ScrollView>
+  );
+}
+
+/** On every screen: where the data comes from, that it is not advice, and the policies. */
+function Footer() {
+  return (
+    <View style={styles.footer}>
+      <Text style={text.muted}>Data by CoinGecko API. Not financial advice.</Text>
+      <View style={styles.links}>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy' } })}
+        >
+          <Text style={styles.link}>Privacy policy</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })}
+        >
+          <Text style={styles.link}>Terms of use</Text>
+        </Pressable>
+      </View>
+    </View>
   );
 }
 
@@ -43,6 +68,9 @@ export const text = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
+  footer: { alignItems: 'center', gap: space.xs, paddingVertical: space.md },
+  links: { flexDirection: 'row', gap: space.md },
+  link: { color: colors.accent, fontSize: 14, textDecorationLine: 'underline' },
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: space.md, gap: space.md },
   card: {

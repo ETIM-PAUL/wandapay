@@ -61,6 +61,14 @@ export default function RootLayout() {
                   <Stack.Screen name="lens" options={{ headerShown: true, title: 'Price Lens' }} />
                   <Stack.Screen name="pay" options={{ headerShown: true, title: 'Payment' }} />
                   <Stack.Screen name="alerts" options={{ headerShown: true, title: 'Alerts' }} />
+                  <Stack.Screen
+                    name="whatif/[mint]"
+                    options={{ headerShown: true, title: 'What if' }}
+                  />
+                  <Stack.Screen
+                    name="legal/[doc]"
+                    options={{ headerShown: true, title: 'Privacy and terms' }}
+                  />
                   <Stack.Screen name="rwa" options={{ headerShown: true, title: 'Real assets' }} />
                   <Stack.Screen name="swap/[mint]" options={{ headerShown: true, title: 'Swap' }} />
                   <Stack.Screen
