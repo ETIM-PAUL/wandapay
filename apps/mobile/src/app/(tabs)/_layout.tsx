@@ -54,6 +54,7 @@ export default function TabsLayout() {
         options={{ title: 'Home', headerTitle: 'Wandapay', tabBarIcon: icon('home') }}
       />
       <Tabs.Screen name="markets" options={{ title: 'Markets', tabBarIcon: icon('stats-chart') }} />
+      <Tabs.Screen name="rewind" options={{ title: 'Rewind', tabBarIcon: icon('sparkles') }} />
       <Tabs.Screen name="pay" options={{ title: 'Pay', tabBarIcon: icon('card') }} />
       <Tabs.Screen name="shop" options={{ title: 'Shop', tabBarIcon: icon('storefront') }} />
     </Tabs>

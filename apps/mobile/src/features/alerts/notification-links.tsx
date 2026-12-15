@@ -21,6 +21,10 @@ function open(response: Notifications.NotificationResponse | null | undefined) {
     router.push('/shop');
     return;
   }
+  if (data?.kind === 'rewind' || data?.kind === 'moment') {
+    router.push('/rewind');
+    return;
+  }
   const link = swapLinkFrom(response?.notification.request.content.data);
   if (link) {
     router.push({ pathname: '/swap/[mint]', params: { mint: link.mint, side: link.side } });

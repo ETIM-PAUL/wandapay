@@ -33,6 +33,9 @@ import { rwaRoutes } from './routes/rwa';
 import { safetyRoutes } from './routes/safety';
 import { swapRoutes } from './routes/swap';
 import { walletRoutes } from './routes/wallet';
+import { createRewindService } from './rewind/service';
+import { createRewindDevices, createRewindWorker } from './rewind/worker';
+import { rewindRoutes } from './routes/rewind';
 import { createRwaService } from './rwa/service';
 import { createMintReader } from './safety/chain';
 import { createSafetyService } from './safety/service';
@@ -161,6 +164,15 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     notifier,
     onError: (error) => app.log.warn(error, 'Charge check'),
   });
+  const rewind = createRewindService({ wallets, client, coinList, cache });
+  const rewindDevices = createRewindDevices(cache);
+  const rewindWorker = createRewindWorker({
+    devices: rewindDevices,
+    rewind,
+    notifier,
+    cache,
+    onError: (error) => app.log.warn(error, 'Rewind check'),
+  });
   const receipts = createReceiptService({
     rpc: createRpc(config.mainnetRpcUrl, options.fetch),
     cache,
@@ -183,6 +195,8 @@ export function buildApp(config: Config, options: AppOptions = {}) {
       setInterval(() => void alertWorker.check(), config.alertIntervalSeconds * 1000),
       // Shops want to see a payment within seconds.
       setInterval(() => void chargeWatcher.check(), 6_000),
+      // Moments move slowly: hourly is plenty, and spares the CoinGecko budget.
+      setInterval(() => void rewindWorker.check(), 60 * 60 * 1000),
     ];
     for (const timer of timers) timer.unref();
     app.addHook('onClose', async () => timers.forEach(clearInterval));
@@ -230,6 +244,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     receiptRoutes(routes, receipts, config.publicApiUrl ?? `http://localhost:${config.port}`);
     alertRoutes(routes, alertStore, notifier);
     merchantRoutes(routes, chargeStore, localPrices, notifier);
+    rewindRoutes(routes, rewind, rewindDevices, localPrices);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
   });

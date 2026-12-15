@@ -66,3 +66,4 @@ export * from './alerts';
 export * from './scan';
 export * from './pay';
 export * from './merchant';
+export * from './rewind';
