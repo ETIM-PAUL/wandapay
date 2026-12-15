@@ -157,6 +157,11 @@ export function createSafetyService(options: SafetyServiceOptions) {
       };
     },
 
+    /** Share held by the ten biggest wallets, in percent. Null when unknown. */
+    async top10(mint: string): Promise<number | null> {
+      return (await info(mint))?.top10Percent ?? null;
+    },
+
     /** "Can this be swapped without a big loss?", for payments. */
     async swapCheck(mint: string, usd: number): Promise<SwapCheck> {
       return describeSwap(await swapTest(mint, usd), usd);

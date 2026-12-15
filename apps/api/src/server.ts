@@ -19,6 +19,8 @@ const cache = config.redisUrl
 
 const app = buildApp(config, { logger: true, cache });
 
+app.startAlerts();
+
 app.listen({ port: config.port, host: '0.0.0.0' }).catch((error: unknown) => {
   app.log.error(error);
   process.exit(1);

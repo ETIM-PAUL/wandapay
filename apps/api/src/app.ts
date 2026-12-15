@@ -8,6 +8,9 @@ import {
 import Fastify from 'fastify';
 
 import { type Cache, memoryCache } from './cache';
+import { createFcmNotifier, parseServiceAccount, silentNotifier } from './alerts/push';
+import { createAlertStore } from './alerts/store';
+import { createAlertWorker } from './alerts/worker';
 import { createCoinGeckoClient } from './coingecko/client';
 import { createPriceService } from './coingecko/prices';
 import { createPriceStream } from './coingecko/stream';
@@ -16,6 +19,7 @@ import type { Config } from './config';
 import { createMarketService } from './market/service';
 import { createFxRates } from './pricing/fx';
 import { createLocalPrices } from './pricing/local-price';
+import { alertRoutes } from './routes/alerts';
 import { marketRoutes } from './routes/market';
 import { priceRoutes } from './routes/prices';
 import { rwaRoutes } from './routes/rwa';
@@ -115,6 +119,25 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     wait: options.wait,
   });
 
+  const account = parseServiceAccount(config.fcmServiceAccount);
+  const notifier = account ? createFcmNotifier(account, { fetch: options.fetch }) : silentNotifier;
+  const alertStore = createAlertStore(cache);
+  const alertWorker = createAlertWorker({
+    store: alertStore,
+    notifier,
+    prices: (mints) => prices.tokens(mints),
+    liquidity: async (mint) => (await market.summary(mint))?.liquidityUsd ?? null,
+    top10: (mint) => safety.top10(mint),
+    onError: (error) => app.log.warn(error, 'Alert check'),
+  });
+  // Started by the server, not here, so tests don't leave a timer running.
+  const startAlerts = () => {
+    if (!(config.alertIntervalSeconds > 0)) return;
+    const timer = setInterval(() => void alertWorker.check(), config.alertIntervalSeconds * 1000);
+    timer.unref();
+    app.addHook('onClose', async () => clearInterval(timer));
+  };
+
   app.addHook('onClose', async () => {
     stream?.close();
     await cache.close();
@@ -150,9 +173,10 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     walletRoutes(routes, wallets, localPrices);
     rwaRoutes(routes, rwa, localPrices);
     swapRoutes(routes, swaps, safety, localPrices);
+    alertRoutes(routes, alertStore, notifier);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
   });
 
-  return app;
+  return Object.assign(app, { startAlerts, alertWorker });
 }

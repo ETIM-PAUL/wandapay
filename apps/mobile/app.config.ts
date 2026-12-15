@@ -30,6 +30,10 @@ const config: ExpoConfig = {
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
     },
+    // Push needs the Firebase file for this app, which is not kept in git.
+    ...(process.env.GOOGLE_SERVICES_FILE
+      ? { googleServicesFile: process.env.GOOGLE_SERVICES_FILE }
+      : {}),
     blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
     predictiveBackGestureEnabled: false,
   },
@@ -41,6 +45,7 @@ const config: ExpoConfig = {
       { image: './assets/splash-icon.png', imageWidth: 200, backgroundColor: BACKGROUND },
     ],
     'react-native-quick-crypto',
+    ['expo-notifications', { defaultChannel: 'alerts' }],
     // The camera only reads codes: no photos are kept and nothing is recorded.
     [
       'expo-camera',

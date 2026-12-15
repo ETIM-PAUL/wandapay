@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { config } from '@/config';
+import { NotificationLinks } from '@/features/alerts/notification-links';
 import { CurrencyProvider } from '@/features/currency/currency-provider';
 import { AppLockProvider } from '@/features/lock/app-lock-provider';
 import { LockGate } from '@/features/lock/lock-screen';
@@ -32,6 +33,7 @@ export default function RootLayout() {
       <CurrencyProvider>
         <WalletProvider cluster={cluster} identity={config.identity}>
           <WidgetSync />
+          <NotificationLinks />
           <AppLockProvider>
             <ThemeProvider value={navigationTheme}>
               <LockGate>
@@ -49,6 +51,7 @@ export default function RootLayout() {
                     name="scan"
                     options={{ presentation: 'modal', headerShown: true, title: 'Scan' }}
                   />
+                  <Stack.Screen name="alerts" options={{ headerShown: true, title: 'Alerts' }} />
                   <Stack.Screen name="rwa" options={{ headerShown: true, title: 'Real assets' }} />
                   <Stack.Screen name="swap/[mint]" options={{ headerShown: true, title: 'Swap' }} />
                   <Stack.Screen

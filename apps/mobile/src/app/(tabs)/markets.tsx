@@ -20,6 +20,11 @@ export default function Markets() {
         <Text style={text.muted}>Tokenized shares, funds, treasuries and gold on Solana.</Text>
         <Button title="See them" variant="secondary" onPress={() => router.push('/rwa')} />
       </Card>
+      <Card>
+        <Text style={text.heading}>Alerts</Text>
+        <Text style={text.muted}>Price, liquidity and holder alerts, with a one-tap swap.</Text>
+        <Button title="My alerts" variant="secondary" onPress={() => router.push('/alerts')} />
+      </Card>
     </Screen>
   );
 }

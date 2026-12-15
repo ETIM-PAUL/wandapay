@@ -6,6 +6,7 @@ import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
 import { formatChange, formatPrice } from '@/features/prices/format';
 import { useFiatPrices } from '@/features/prices/use-fiat-prices';
+import { AlertCard } from '@/features/alerts/alert-card';
 import { ChartCard } from '@/features/token/chart-card';
 import { MarketCard } from '@/features/token/market-card';
 import { useToken } from '@/features/token/queries';
@@ -63,6 +64,7 @@ function Token({ mint }: { mint: string }) {
           />
         </View>
       </View>
+      {query.data && <AlertCard mint={mint} symbol={query.data.token.symbol} />}
       <ChartCard mint={mint} />
       <MarketCard mint={mint} />
       {query.data && query.data.alternatives.length > 0 && <Alternatives found={query.data} />}
