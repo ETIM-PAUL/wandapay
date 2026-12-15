@@ -1,142 +1,217 @@
 # Wandapay
 
-Android app for Solana Seeker: discover, check, buy, watch and spend, priced in local currency.
+**Spend, check and grow your crypto in your own currency. Scan a code, see it in naira, pay a shop in seconds.**
 
-## Layout
+![Wandapay](brand/x-banner.png)
 
-| Path | What it is |
-| --- | --- |
-| `apps/mobile` | Expo (React Native) app |
-| `apps/api` | Node API; the only place API keys live |
-| `packages/shared` | Types and environment config used by both |
+Wandapay is an Android wallet companion for the Solana Seeker. It reads prices, safety signals, liquidity and wallet history from the CoinGecko API, shows everything in the user's own currency (naira, cedi, shilling, dollar and more), and turns that into things people actually do: check a token before buying it, pay a shop with any token they hold, take payments as a shop, and look back on their week.
 
-## Run it
+It never holds money and never sees a private key. Your wallet app signs every transaction.
 
-Needs Node 22, and for Android builds, JDK 17 and the Android SDK.
+`Solana mainnet` · `Android + Seeker Connect (Mobile Wallet Adapter)` · `CoinGecko API (REST + WebSocket)` · `Jupiter swaps` · `Solana Pay` · `Expo + Fastify` · `TypeScript`
 
-```sh
-npm install
-cp .env.example apps/api/.env
-npm run api                          # http://localhost:3000/health
-npm run android:dev -w @wandapay/mobile  # dev build (devnet) on a device or emulator
-npm run check                        # lint, format, types, tests
-```
+Built for the CoinGecko × Superteam **Long Tail** hackathon, Seeker Mobile Apps track.
 
-### Test the wallet without a real one
+---
 
-The app connects through [Seeker Connect](https://github.com/solana-mobile/seeker-connect), which speaks Mobile Wallet Adapter. On an emulator, use fakewallet, Solana Mobile's test wallet:
+## The problem
 
-```sh
-gh release download '@solana-mobile/wallet-standard-mobile@0.7.2' -R solana-mobile/mobile-wallet-adapter -p fakewallet-v1-debug.apk
-adb install -r fakewallet-v1-debug.apk
-```
+Crypto apps show prices in dollars and assume you trade for a living. For most people on the Seeker, especially across Africa, that is the wrong starting point:
 
-Keep one wallet installed at a time: with two, Android shows a chooser and the connection times out.
+- **Prices in dollars mean maths before every decision.** What is that token in naira? What does this shop's ₦4,500 bill cost me in the token I hold?
+- **Nobody tells you a token is a trap.** New tokens can be minted without limit, frozen, or impossible to sell. The signs are public, but buried in places only experts read.
+- **Paying a shop with crypto is a chore.** Shops want a fixed amount of a stable coin. Customers hold something else.
+- **Apps show a number and no meaning.** "Up 12%" is not "you made ₦14,000 this week."
 
-The mobile app's wallet layer comes from Solana Mobile's official [`expo-kit-minimal`](https://github.com/solana-mobile/templates/tree/main/mobile/expo-kit-minimal) template: its Seeker Connect provider, crypto polyfill, Metro setup and package set.
+## What Wandapay does
+
+### Know before you buy
+
+- **Everything in your currency.** Prices, balances, profit and loss, and What If figures are converted for you. Currencies CoinGecko does not quote directly (GHS, KES, EGP, XOF) are converted from the dollar price and marked approximate.
+- **Safety verdict: safe, caution or risky,** with up to five plain reasons. It combines CoinGecko's token info (holder concentration, honeypot flag), liquidity depth, pool age and sell pressure, plus what the token's creator can still do (mint more, freeze, take tokens, tax transfers), read straight from the mint account on Solana. A Jupiter round trip checks that a $100 swap can be sold back without a big loss. It is a guide, not financial advice, and the app says so every time.
+- **Token page.** Price, chart, liquidity, pools, safety, alerts and Buy / Sell in one place.
+- **Markets and real assets.** Search any Solana token by name, ticker, address or link. Browse tokenized stocks, funds, treasuries and gold, each shown with its premium or discount to the real asset and its liquidity.
+
+### Scan, tap, pay
+
+- **One Scan button on every tab.** It reads token QR codes, Solana Pay requests, **price tags** (Price Lens: point at ₦4,500 and see it in SOL or USDC), and **NFC stickers**.
+- **Pay a shop with any token you hold.** The shop asks for an exact amount of USDC. Wandapay ranks what you hold (holdings that cover it with room to spare, deep liquidity, best 24 hour mover first), builds one transaction that swaps if needed and pays the exact amount, simulates it on the chain, and shows what you spend, what the shop receives and the network cost before you sign.
+- **Swap.** Jupiter swaps from the token page with a slippage limit (0.5%, 1% or 3%, never above 5%), a 30 second quote lock and a clear review card. Risky or unchecked tokens need an extra confirmation.
+- **Alerts.** Push alerts when a token's price crosses a line, its liquidity falls, or holders concentrate.
+
+### Take payments
+
+- **Shop mode.** A shopkeeper enters ₦4,500 and gets a QR code or an NFC sticker. Wandapay turns it into a Solana Pay request for the right amount of USDC and watches the chain. When the payment lands: a push ("₦4,500 received"), a sales total, and a home-screen sales widget.
+- **NFT receipts and loyalty.** Every payment can mint a compressed NFT receipt (Metaplex Bubblegum) to the payer, and shops can run "every 5th coffee free" loyalty stamps.
+
+### Look back, look ahead
+
+- **Weekly Rewind.** Swipeable cards: trades, best move, profit in your currency, favourite token. Crypto Wrapped for the year in December. Trader badges (Diamond Hands, Dip Sniper, Stablecoin Saver, Quick Flipper, Explorer) are for fun, not a score.
+- **Moments.** A push when a token you hold hits an all-time high, is up 50% since you bought it, or reaches its one-year mark.
+- **What If.** "If you had saved ₦10,000 in SOL every week for a year." Computed from CoinGecko's daily history. **Start it now** sets up a recurring-buy reminder: Wandapay reminds you on your schedule and opens the buy ready to review. You sign every purchase.
+- **Share as a Blink.** A buy link or a payment request as a Solana Action that opens in any Blink-aware wallet.
+
+### Made for the Seeker
+
+- **Seeker Genesis Token perks,** read from the chain with the official `@solana-mobile/skr-genesis-token` package.
+- **Seeker Connect** for wallet connection, **home-screen widgets** (balance and sales), **NFC**, and **`solana:` deep links** from other apps.
+- **Biometric lock.** The app opens behind your fingerprint or screen lock and asks again before sensitive changes. The lock only protects the app. It never touches keys.
 
 ## How CoinGecko API is used
 
-The API server is the only place the CoinGecko key lives. The app asks it for prices in the user's currency:
+CoinGecko is the data layer, and the API server is the only place its key lives.
 
-```sh
-curl -H 'x-wandapay-currency: NGN' 'http://localhost:3000/v1/prices?ids=solana'
+| Feature | CoinGecko endpoints |
+| --- | --- |
+| Prices in any currency | `/simple/price`, `/simple/supported_vs_currencies`, `/exchange_rates` |
+| Finding tokens | `/coins/list` (with platforms), `/search`, `/coins/{id}`, onchain token and pool search |
+| Safety verdict | `/onchain/networks/solana/tokens/{address}/info`, `/coins/markets` |
+| Liquidity, pools, sell pressure | `/onchain/networks/solana/tokens/{address}/pools`, `/pools/{pool}/trades` |
+| Charts | `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` |
+| Tokens CoinGecko does not list | `/onchain/simple/networks/solana/token_price/{addresses}` |
+| Wallet profit, loss and trades | `/onchain/wallets/{address}/pnl`, `/onchain/networks/solana/wallets/{address}/trades` (worked out from the chain if unavailable) |
+| Real-world assets | `/rwas/markets` and the RWA token endpoints |
+| What If, all-time highs | `/coins/{id}/market_chart`, `/coins/markets` |
+| Live prices (paid plans) | WebSocket `CGSimplePrice` and `OnchainSimpleTokenPrice` |
+
+"Data by CoinGecko API" appears on every screen that shows data.
+
+**Staying inside the plan.** One shared cache serves every user (prices for 60 seconds, holder data for an hour); coin prices are batched into one call; simultaneous requests for the same key share a single upstream call; a per-minute and a per-day call guard keep the plan from being burned; and the last known answer is served, marked stale, if CoinGecko cannot be reached. Phones stop polling when the app is in the background. `GET /v1/usage` (outside production) shows calls per endpoint and calls per active user.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Phone
+    App["Wandapay app<br/>(Expo / React Native)"]
+    Wallet["Your wallet<br/>(Solflare, Seeker wallet)<br/>holds keys, signs"]
+    App <--> Wallet
+  end
+  API["Wandapay API<br/>(Fastify, Fly.io)<br/>keys live here only"]
+  CG["CoinGecko API<br/>REST + WebSocket"]
+  JUP["Jupiter<br/>swap routes"]
+  SOL["Solana mainnet<br/>RPC"]
+  FCM["Firebase<br/>push"]
+  App --> API
+  API --> CG
+  API --> JUP
+  API --> SOL
+  API --> FCM
+  App -- "signed transaction" --> SOL
 ```
 
-- `/simple/price` and `/simple/supported_vs_currencies`, cached and shared between users (prices for 60 seconds).
-- A rate limit guard keeps calls within the plan, and the last price is served, marked stale, if CoinGecko can't be reached.
-- With a paid plan, `COINGECKO_WEBSOCKET=true` streams live prices from the `CGSimplePrice` channel.
-- `GET /v1/usage` counts calls and cache hits (not in production).
+1. **The app never holds a key.** It asks the API for data and for _unsigned_ transactions. The Seeker wallet signs.
+2. **Every transaction is simulated before you see it.** The API runs it against the chain and refuses anything that would take more from your wallet than quoted, or leave the shop short.
+3. **The API is the only place secrets live.** CoinGecko, Jupiter and Firebase credentials stay on the server. The app has none.
+4. **Shared caching keeps it cheap.** One answer serves many users.
 
-### Finding tokens
+## Safety and security
 
-`GET /v1/tokens/resolve?q=` turns a token address, ticker, CoinGecko ID, token link or Solana Pay QR payload into one record: address, name, symbol, decimals, logo and CoinGecko ID.
+| Question | Answer |
+| --- | --- |
+| Can Wandapay move my funds? | No. It builds transactions; only your wallet can sign them. |
+| What is in the APK? | A public API address and cluster. No keys. |
+| Is every transaction checked first? | Yes. Simulated server-side, amounts shown before signing. |
+| Can the payment service be abused as a relay? | No. It only sends payments it built and checked in the last 5 minutes. |
+| Can a shop payment be replayed or spoofed? | A random reference per charge, the full USDC amount to the shop's own account, failed transactions ignored, and one payment settles one charge. |
+| What does the fingerprint protect? | The app and sensitive changes (alerts, payout wallet, recurring buys). Not keys. |
+| What are the limits? | Slippage at most 5%, quotes last 30 seconds, buy Blinks are capped and only offered for tokens that pass the safety check, costly routes are rate limited. |
 
-- `/coins/list` with platforms maps CoinGecko coins to Solana addresses. `/search` ranks coins that share a ticker.
-- With a key, `/onchain/networks/solana/tokens/{address}` and `/onchain/search/pools` cover tokens CoinGecko does not list. Without one, only listed tokens resolve.
-- `node apps/api/scripts/check-tokens.mjs` checks 20 tokens against a running API.
+Things we say plainly: the safety verdict can be wrong; Genesis perks are cosmetic because the server does not prove wallet ownership; alerts belong to a phone's push token, not an account.
 
-### Prices in local currency
+## Run it
 
-`GET /v1/prices?ids=&mints=` prices coins by CoinGecko ID and tokens by address, in the currency the app sends.
+Needs Node 22. For Android builds: JDK 17 and the Android SDK.
 
-- Listed tokens use `/simple/price`. With a key, unlisted ones use `/onchain/simple/networks/solana/token_price/{addresses}`, converted with `/exchange_rates`.
-- For currencies `/simple/supported_vs_currencies` lacks (GHS, KES, EGP, XOF), the US dollar price is converted with the public domain [currency-api](https://github.com/fawazahmed0/exchange-api) and marked approximate (≈).
-- With a paid plan, live prices stream over `CGSimplePrice` and `OnchainSimpleTokenPrice`.
-- `node apps/api/scripts/check-prices.mjs` checks that 20 tokens are priced, and fast from cache.
-
-### Liquidity and charts
-
-`GET /v1/tokens/{address}/market` sums up a token's pools: liquidity, 24 hour volume, pool age, trade counts and recent sell pressure. `GET /v1/tokens/{address}/chart?range=1D|1W|1M|1Y` returns candles. Both need a key. Only pools against SOL, stablecoins and a few other major tokens count, because anyone can fake a huge pool against a token they made up. Without a paid plan, price history goes back about six months.
-
-- `/onchain/networks/solana/tokens/{address}/pools`
-- `/onchain/networks/solana/pools/{pool}/trades`
-- `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}`
-- With a key, `node apps/api/scripts/check-market.mjs` checks the summary for 20 tokens.
-
-### Safety verdict
-
-`GET /v1/tokens/{address}/safety` answers safe, caution or risky with up to five plain reasons. It is a guide, not financial advice.
-
-- CoinGecko `/onchain/networks/solana/tokens/{address}/info` (holder concentration, honeypot flag) and the liquidity, pool age and sell pressure above.
-- What the creator can still do (mint more, freeze, seize, tax transfers) is read from the mint account on Solana mainnet.
-- A token with a CoinGecko market value of $20M or more (`/coins/markets`) counts as established: powers its creator kept and recent selling weigh less.
-- A Jupiter quote buys and sells back $100 (or `?usd=`) to see how much would be lost. Nothing is traded.
-- `node apps/api/scripts/check-safety.mjs` checks 31 labelled tokens.
-
-### Wallet data
-
-`GET /v1/wallets/{address}` gives what a wallet holds, what it is worth in the user's currency, and profit and loss per token. `GET /v1/wallets/{address}/trades` lists its recent trades.
-
-- Balances come from the Solana node in `MAINNET_RPC_URL` (a Helius URL works as it is).
-- With an Analyst plan or above, profit, loss and trades come from CoinGecko: `/onchain/wallets/{address}/pnl` and `/onchain/networks/solana/wallets/{address}/trades` (last 30 days).
-- Without one, they are worked out from the wallet's 200 newest transactions at average cost. Trades against SOL are valued with `/coins/solana/market_chart` (hourly), trades against dollar coins at face value, and other swaps are left unpriced. Tokens that arrived without a trade have no known cost and are marked `partial`.
-- History builds up over several requests when the node is slow, and `complete` stays false until it is all in.
-- `node apps/api/scripts/check-wallet.mjs <wallet>` compares holdings with the node and lists trades to check by hand.
-
-Data by CoinGecko API.
-
-## In the app
-
-- **Home**: total balance in your currency, 24 hour change, profit and loss, a Seeker Genesis perks card for holders, and the home-screen widgets.
-- **Scan** (top right of every tab): QR codes, price tags (Price Lens), NFC stickers and pasted addresses or Solana Pay links.
-- **Token page**: price, safety verdict, chart, liquidity, Buy and Sell (Jupiter swaps, simulated and shown before you sign), alerts, What If, and a shareable buy link (Solana Blink).
-- **Markets** and **Stocks and real assets**: search, trending, tokenized shares, funds and treasuries.
-- **Pay**: scan or tap a shop's Solana Pay code and pay with any token you hold. The shop receives exact USDC. Payments mint an NFT receipt and loyalty stamps.
-- **Shop**: merchant mode with QR and NFC charges, payment alerts, a sales widget and loyalty settings.
-- **Rewind**: swipeable weekly recap (Crypto Wrapped in December), trader badges, Moments pushes, and What If with "Start it now" recurring-buy reminders (you sign every buy).
-- Every screen ends with "Data by CoinGecko API", a not-financial-advice note and links to the privacy policy and terms (`apps/mobile/src/features/legal/text.ts`).
-
-On the emulator, open a screen directly with `adb shell am start -a android.intent.action.VIEW -d wandapay-dev://token/<address>`.
-
-Never commit secrets: keys live in `apps/api/.env` (see `.env.example`), and the app holds no key at all.
-
-## Environments
-
-Everything defaults to `prod`. A build or an API started without `APP_ENV` is the real app on mainnet.
-
-| `APP_ENV` | Solana cluster | Android package |
-| --- | --- | --- |
-| `prod` (default) | mainnet-beta | `com.wandapay.app` |
-| `dev` | devnet | `com.wandapay.app.dev` |
-| `staging` | devnet | `com.wandapay.app.staging` |
-
-A prod app build needs `API_URL` set to the production API's https address, and a prod API needs `SOLANA_RPC_URL` (a private RPC). Only dev and staging builds show the environment footer on Home. `SOLANA_CLUSTER=mainnet-beta` puts a dev or staging build on mainnet too.
-
-## CI and deploys
-
-Every pull request runs the checks and builds a production APK (download it from the run's artifacts). Merging to `main` also deploys the API to Fly ([fly.toml](fly.toml)).
-
-First deploy, from the repo root:
-
-```sh
-fly apps create wandapay-api
-fly secrets set SOLANA_RPC_URL=<private RPC URL> COINGECKO_API_KEY=<key> --stage
-fly deploy --remote-only --ha=false
+```bash
+npm install
+cp .env.example apps/api/.env      # add your CoinGecko key (and the rest, see below)
+npm run api                         # API on http://localhost:3000
+npm run check                       # lint, format, types and 300+ tests
 ```
 
-For automatic deploys, add the GitHub secret `FLY_API_TOKEN` (from `fly tokens create deploy`) and the repository variable `PROD_API_URL` (`https://wandapay-api.fly.dev`, baked into the APK).
+Build and run the app on an emulator or device (it reads the API at `http://10.0.2.2:3000` from an emulator when `API_URL` is unset):
 
-Keep the API on one machine: the alert timer and the cache live inside it.
+```bash
+cd apps/mobile
+APP_ENV=prod npx expo prebuild --platform android
+cd android && ./gradlew assembleRelease     # apps/mobile/android/app/build/outputs/apk/release/
+```
 
-Secrets live in Fly secrets and GitHub secrets, never in the repo or the APK.
+`APP_ENV=dev` builds `com.wandapay.app.dev` on devnet for development. The default build is `com.wandapay.app` on mainnet. Set `API_URL` to your deployed API for a real build and `GOOGLE_SERVICES_FILE` to your Firebase `google-services.json` for push.
+
+### Try it without a wallet
+
+Open a screen directly on an emulator:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d wandapay://token/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN
+adb shell am start -a android.intent.action.VIEW -d wandapay://whatif/So11111111111111111111111111111111111111112
+```
+
+On an emulator you can connect with Solflare, or with Solana Mobile's fakewallet for tests. Keep one wallet installed at a time, or Android shows a chooser and the connection times out.
+
+### Settings (`apps/api/.env`)
+
+| Variable | What it does |
+| --- | --- |
+| `COINGECKO_API_KEY`, `COINGECKO_PLAN` | Your key, and `demo` or `pro`. Without a key the API uses CoinGecko's public access (not for production). |
+| `COINGECKO_CALLS_PER_MINUTE`, `COINGECKO_CALLS_PER_DAY` | Call guards that keep you inside your plan. |
+| `COINGECKO_WEBSOCKET` | `true` for live prices (paid plans). |
+| `SOLANA_RPC_URL`, `MAINNET_RPC_URL` | Solana nodes. A Helius URL works as is and gives fuller wallet history. |
+| `JUPITER_API_KEY` | Optional, for higher swap rate limits. |
+| `FCM_SERVICE_ACCOUNT` | Firebase service account JSON on one line, for push alerts. |
+| `RECEIPT_AUTHORITY_KEY`, `RECEIPT_TREE`, `PUBLIC_API_URL` | NFT receipts. Run `apps/api/scripts/create-receipt-tree.ts` once. |
+| `REDIS_URL` | Optional shared cache. Memory is used without it. |
+
+Never commit real values. `.env` files, keystores and Firebase files are ignored by git.
+
+### Deploy the API
+
+The API runs on [Fly.io](https://fly.io) (`fly.toml`, `apps/api/Dockerfile`). Pushes to the main branch run the checks, build an APK and deploy.
+
+```bash
+fly deploy                 # from the repo root
+fly secrets set COINGECKO_API_KEY=... FCM_SERVICE_ACCOUNT='...' SOLANA_RPC_URL=...
+```
+
+Live API: `https://wandapay-api.fly.dev/health`
+
+<details>
+<summary><strong>Troubleshooting</strong></summary>
+
+- **Token pages say "unavailable".** The API is rate limited or has no CoinGecko key. Check `GET /health` and your key, and see `GET /v1/usage` in a dev run.
+- **Alerts say push is not set up.** The app needs `google-services.json` at build time and the API needs `FCM_SERVICE_ACCOUNT`. The Firebase app's package name must match the build (`com.wandapay.app`).
+- **Wallet connect times out on an emulator.** Two wallets are installed. Remove one.
+- **Gradle runs out of memory ("Metaspace").** Raise `org.gradle.jvmargs` in `android/gradle.properties`, for example `-Xmx4g -XX:MaxMetaspaceSize=1g`.
+- **No fingerprint prompt.** The phone has no screen lock set. The app can only lock itself when the phone does.
+- **Swaps refuse to run.** Swaps run on mainnet builds only. Development builds on devnet can look but not trade.
+
+</details>
+
+## Project structure
+
+```
+├── apps/
+│   ├── mobile/          Expo app: screens in src/app, features in src/features
+│   │                    (token, swap, pay, merchant, rewind, whatif, alerts, widget, lock, legal)
+│   └── api/             Fastify API: one folder per service
+│                        (coingecko, safety, market, wallet, swap, pay, merchant, receipts,
+│                         alerts, rewind, whatif, perks, rwa) and its routes
+├── packages/shared/     Types and pure logic used by both: pay requests, swap maths,
+│                        Rewind, What If, badges, Blinks
+├── brand/               Logos and banners
+├── fly.toml             API deployment
+└── .github/workflows/   Checks, APK build, API deploy
+```
+
+## Honest status
+
+- Tested with unit tests (300+) and on an Android emulator. The next step is more time on real Seeker hardware and cheaper phones, and a pilot with a real shop.
+- Receipt images are SVG, which some wallets may not draw.
+- Perks, alerts and recurring-buy reminders are tied to a phone, not an account.
+- Recurring buys are reminders by design: a wallet cannot sign without you.
+
+## Data and legal
+
+Data by CoinGecko API. The in-app privacy policy and terms of use are in `apps/mobile/src/features/legal/text.ts` and open from the footer of every screen. Nothing in Wandapay is financial advice.
