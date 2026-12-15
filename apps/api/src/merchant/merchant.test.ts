@@ -133,7 +133,7 @@ describe('merchant routes', () => {
   };
 
   it('makes a Solana Pay link a payer can read, with its own reference', async () => {
-    const app = buildApp(loadConfig({ ALERT_INTERVAL_SECONDS: '0' }));
+    const app = buildApp(loadConfig({ APP_ENV: 'dev', ALERT_INTERVAL_SECONDS: '0' }));
     const reply = await app.inject({ method: 'POST', url: '/v1/merchant/charges', payload: body });
     expect(reply.statusCode).toBe(201);
     const charge = reply.json<{ link: string; reference: string }>();
@@ -159,7 +159,7 @@ describe('merchant routes', () => {
   });
 
   it('refuses a bad charge', async () => {
-    const app = buildApp(loadConfig({ ALERT_INTERVAL_SECONDS: '0' }));
+    const app = buildApp(loadConfig({ APP_ENV: 'dev', ALERT_INTERVAL_SECONDS: '0' }));
     for (const bad of [
       { ...body, payout: 'nope' },
       { ...body, fiat: { currency: 'USD', amount: 0 } },

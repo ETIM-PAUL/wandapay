@@ -16,9 +16,13 @@ describe('currency codes', () => {
 });
 
 describe('environment parsing', () => {
-  it('defaults to dev on devnet', () => {
-    expect(parseAppEnv(undefined)).toBe('dev');
-    expect(parseCluster('', 'dev')).toBe('devnet');
+  it('defaults to prod on mainnet', () => {
+    expect(parseAppEnv(undefined)).toBe('prod');
+    expect(parseCluster('', parseAppEnv(''))).toBe('mainnet-beta');
+  });
+
+  it('keeps dev on devnet', () => {
+    expect(parseCluster(undefined, 'dev')).toBe('devnet');
   });
 
   it('puts prod on mainnet unless overridden', () => {

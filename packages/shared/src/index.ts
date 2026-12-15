@@ -17,7 +17,7 @@ export const PUBLIC_RPC_URL: Record<SolanaCluster, string> = {
 };
 
 export function parseAppEnv(value: string | undefined): AppEnv {
-  return parseOneOf('APP_ENV', value, APP_ENVS, 'dev');
+  return parseOneOf('APP_ENV', value, APP_ENVS, 'prod');
 }
 
 export function parseCluster(value: string | undefined, appEnv: AppEnv): SolanaCluster {

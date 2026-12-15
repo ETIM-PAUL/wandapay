@@ -32,9 +32,9 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     env:
-      # Pull requests build the staging app. Public values only.
-      APP_ENV: staging
-      API_URL: ${{ vars.STAGING_API_URL }}
+      # Pull requests build the production app (mainnet). Public values only.
+      APP_ENV: prod
+      API_URL: ${{ vars.PROD_API_URL }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -58,44 +58,31 @@ jobs:
         working-directory: apps/mobile/android
       - uses: actions/upload-artifact@v7
         with:
-          name: wandapay-staging-${{ github.event.pull_request.head.sha || github.sha }}
+          name: wandapay-prod-${{ github.event.pull_request.head.sha || github.sha }}
           path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
-  deploy-staging:
-    name: Deploy API to staging
+  deploy-api:
+    name: Deploy API to Fly
     needs: check
-    # Forks get no secrets, so they are skipped.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    # Only merged code goes live. Pull requests build and test but do not deploy.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    environment: staging
     concurrency:
-      group: deploy-staging
+      group: deploy-api
     env:
-      HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-      API_URL: ${{ vars.STAGING_API_URL }}
-      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      SHA: ${{ github.sha }}
     steps:
-      - name: Trigger the deploy
+      - uses: actions/checkout@v7
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Deploy
         run: |
-          if [ -z "$HOOK" ]; then
-            echo "::warning::RENDER_DEPLOY_HOOK_URL is not set, so nothing was deployed."
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "::warning::FLY_API_TOKEN is not set, so nothing was deployed."
             exit 0
           fi
-          curl --fail --silent --show-error --output /dev/null "$HOOK&ref=$SHA"
-      - name: Wait until staging serves this commit
-        if: env.HOOK != ''
-        run: |
-          if [ -z "$API_URL" ]; then
-            echo "::warning::STAGING_API_URL is not set, so the deploy was not verified."
-            exit 0
-          fi
-          for _ in $(seq 60); do
-            if curl --fail --silent --max-time 10 "$API_URL/health" | grep -q "\"version\":\"$SHA\""; then
-              echo "Staging is serving $SHA"
-              exit 0
-            fi
-            sleep 15
-          done
-          echo "::error::Staging did not serve $SHA within 15 minutes."
-          exit 1
+          flyctl deploy --remote-only --env GIT_SHA="$SHA"
+      - name: Check the live API serves this commit
+        if: env.FLY_API_TOKEN != ''
+        run: curl --fail --silent --retry 10 --retry-delay 6 --retry-all-errors https://wandapay-api.fly.dev/health | grep -q "\"version\":\"$SHA\""

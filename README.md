@@ -18,7 +18,7 @@ Needs Node 22, and for Android builds, JDK 17 and the Android SDK.
 npm install
 cp .env.example apps/api/.env
 npm run api                          # http://localhost:3000/health
-npm run android -w @wandapay/mobile  # builds and installs on a device or emulator
+npm run android:dev -w @wandapay/mobile  # dev build (devnet) on a device or emulator
 npm run check                        # lint, format, types, tests
 ```
 
@@ -113,20 +113,30 @@ Never commit secrets: keys live in `apps/api/.env` (see `.env.example`), and the
 
 ## Environments
 
+Everything defaults to `prod`. A build or an API started without `APP_ENV` is the real app on mainnet.
+
 | `APP_ENV` | Solana cluster | Android package |
 | --- | --- | --- |
+| `prod` (default) | mainnet-beta | `com.wandapay.app` |
 | `dev` | devnet | `com.wandapay.app.dev` |
 | `staging` | devnet | `com.wandapay.app.staging` |
-| `prod` | mainnet-beta | `com.wandapay.app` |
 
-## CI
+A prod app build needs `API_URL` set to the production API's https address, and a prod API needs `SOLANA_RPC_URL` (a private RPC). Only dev and staging builds show the environment footer on Home. `SOLANA_CLUSTER=mainnet-beta` puts a dev or staging build on mainnet too.
 
-Every pull request runs the checks, builds a staging APK (download it from the run's artifacts) and deploys the API to staging.
+## CI and deploys
 
-One-time setup:
+Every pull request runs the checks and builds a production APK (download it from the run's artifacts). Merging to `main` also deploys the API to Fly ([fly.toml](fly.toml)).
 
-1. In Render, create a Blueprint from this repo (`render.yaml`). Set `SOLANA_RPC_URL` when asked.
-2. In GitHub, create an environment called `staging` with the secret `RENDER_DEPLOY_HOOK_URL` (the staging service's deploy hook).
-3. Add the repository variable `STAGING_API_URL` (the staging service's URL, no trailing slash).
+First deploy, from the repo root:
 
-Secrets live in GitHub environment secrets and Render environment variables, never in the repo or the APK.
+```sh
+fly apps create wandapay-api
+fly secrets set SOLANA_RPC_URL=<private RPC URL> COINGECKO_API_KEY=<key> --stage
+fly deploy --remote-only --ha=false
+```
+
+For automatic deploys, add the GitHub secret `FLY_API_TOKEN` (from `fly tokens create deploy`) and the repository variable `PROD_API_URL` (`https://wandapay-api.fly.dev`, baked into the APK).
+
+Keep the API on one machine: the alert timer and the cache live inside it.
+
+Secrets live in Fly secrets and GitHub secrets, never in the repo or the APK.

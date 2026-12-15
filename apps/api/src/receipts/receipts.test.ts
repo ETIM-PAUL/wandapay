@@ -167,7 +167,7 @@ describe('receipt pages', () => {
   });
 
   it('serves them over the API, and 404s for unknown receipts', async () => {
-    const app = buildApp(loadConfig({ ALERT_INTERVAL_SECONDS: '0' }));
+    const app = buildApp(loadConfig({ APP_ENV: 'dev', ALERT_INTERVAL_SECONDS: '0' }));
     expect((await app.inject({ url: `/v1/receipts/${SIGNATURE}.json` })).statusCode).toBe(404);
     expect((await app.inject({ url: '/v1/receipts/nope.json' })).statusCode).toBe(404);
   });

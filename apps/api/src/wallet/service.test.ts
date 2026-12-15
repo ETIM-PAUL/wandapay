@@ -85,6 +85,7 @@ function world({ walletPlan = false, rpcDown = false, refusals = 0 } = {}) {
   });
 
   const config = loadConfig({
+    APP_ENV: 'dev',
     MAINNET_RPC_URL: 'https://rpc.example',
     COINGECKO_API_KEY: 'test-key',
     COINGECKO_PLAN: 'pro',

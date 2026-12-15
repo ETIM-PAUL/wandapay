@@ -5,7 +5,7 @@ import { loadConfig } from './config';
 
 describe('API limits', () => {
   it('limits a costly route to 20 requests a minute', async () => {
-    const app = buildApp(loadConfig({}), { requestsPerMinute: 1000 });
+    const app = buildApp(loadConfig({ APP_ENV: 'dev' }), { requestsPerMinute: 1000 });
     const codes: number[] = [];
     for (let i = 0; i < 22; i++) {
       const res = await app.inject({ method: 'POST', url: '/v1/swap/quote', payload: {} });
@@ -15,7 +15,7 @@ describe('API limits', () => {
     expect(codes[21]).toBe(429);
   });
   it('rejects a huge body', async () => {
-    const app = buildApp(loadConfig({}));
+    const app = buildApp(loadConfig({ APP_ENV: 'dev' }));
     const res = await app.inject({
       method: 'POST',
       url: '/v1/pay/submit',

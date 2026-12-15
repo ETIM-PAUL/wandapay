@@ -25,7 +25,7 @@ describe('API', () => {
 
   describe('currency header', () => {
     function appWithEcho() {
-      const app = buildApp(loadConfig({}));
+      const app = buildApp(loadConfig({ APP_ENV: 'dev' }));
       app.get('/echo', (request) => ({ currency: request.currency }));
       return app;
     }
@@ -62,7 +62,7 @@ describe('API', () => {
         ? Response.json(['usd', 'ngn'])
         : Response.json({ solana: { ngn: 78793, ngn_24h_change: 1.2, last_updated_at: 5 } });
     const app = (requestsPerMinute?: number) =>
-      buildApp(loadConfig({ COINGECKO_API_KEY: 'top-secret' }), {
+      buildApp(loadConfig({ APP_ENV: 'dev', COINGECKO_API_KEY: 'top-secret' }), {
         fetch: coingecko,
         requestsPerMinute,
       });

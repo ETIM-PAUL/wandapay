@@ -64,7 +64,7 @@ export function loadConfig(vars: Record<string, string | undefined>): Config {
     publicApiUrl: vars.PUBLIC_API_URL?.replace(/\/$/, '') || undefined,
     alertIntervalSeconds: Number(vars.ALERT_INTERVAL_SECONDS ?? 30),
     port,
-    version: vars.RENDER_GIT_COMMIT || 'local',
+    version: vars.GIT_SHA || vars.RENDER_GIT_COMMIT || 'local',
     coingecko: loadCoinGecko(vars, env),
     redisUrl: vars.REDIS_URL || undefined,
   };

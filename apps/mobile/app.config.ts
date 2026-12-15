@@ -7,9 +7,15 @@ const VARIANTS = {
   prod: { name: 'Wandapay', suffix: '', scheme: 'wandapay' },
 } as const;
 
-const appEnv = (process.env.APP_ENV || 'dev') as keyof typeof VARIANTS;
+// A build is a production build (mainnet, real money) unless APP_ENV says otherwise.
+const appEnv = (process.env.APP_ENV || 'prod') as keyof typeof VARIANTS;
 const variant = VARIANTS[appEnv];
 if (!variant) throw new Error(`APP_ENV must be dev, staging or prod, got "${appEnv}"`);
+
+// The emulator fallback is only for dev. A production build must name the real API, over https.
+if (appEnv === 'prod' && !process.env.API_URL?.startsWith('https://')) {
+  throw new Error('A prod build needs API_URL set to the https address of the production API');
+}
 
 const BACKGROUND = '#f8f8f8';
 
@@ -107,7 +113,7 @@ const config: ExpoConfig = {
   ],
   extra: {
     appEnv,
-    // Swaps happen on mainnet. A dev build is on devnet unless this says otherwise.
+    // Swaps happen on mainnet. Prod is on mainnet; dev and staging are on devnet unless this says otherwise.
     solanaCluster: process.env.SOLANA_CLUSTER,
     supportEmail: process.env.SUPPORT_EMAIL,
     apiUrl: process.env.API_URL || 'http://10.0.2.2:3000',

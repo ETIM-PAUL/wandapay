@@ -47,6 +47,7 @@
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
+    "android:dev": "APP_ENV=dev expo run:android",
     "typecheck": "tsc --noEmit"
   },
   "private": true

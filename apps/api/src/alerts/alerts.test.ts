@@ -148,7 +148,7 @@ describe('FCM notifier', () => {
 });
 
 describe('alert routes', () => {
-  const app = () => buildApp(loadConfig({ ALERT_INTERVAL_SECONDS: '0' }));
+  const app = () => buildApp(loadConfig({ APP_ENV: 'dev', ALERT_INTERVAL_SECONDS: '0' }));
   const body = {
     deviceToken: TOKEN,
     mint: MINT,
