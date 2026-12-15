@@ -3,12 +3,13 @@ import Constants from 'expo-constants';
 
 const extra = (Constants.expoConfig?.extra ?? {}) as {
   appEnv?: string;
+  solanaCluster?: string;
   apiUrl?: string;
   dappUri?: string;
 };
 
 const env = parseAppEnv(extra.appEnv);
-const cluster = parseCluster(undefined, env);
+const cluster = parseCluster(extra.solanaCluster || undefined, env);
 
 export const config = {
   env,

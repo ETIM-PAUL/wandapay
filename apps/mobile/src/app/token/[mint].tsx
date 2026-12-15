@@ -2,6 +2,7 @@ import { isSolanaAddress, PRICE_ATTRIBUTION, type ResolveResponse } from '@wanda
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '@/components/button';
 import { Card, Screen, text } from '@/components/screen';
 import { formatChange, formatPrice } from '@/features/prices/format';
 import { useFiatPrices } from '@/features/prices/use-fiat-prices';
@@ -43,6 +44,25 @@ function Token({ mint }: { mint: string }) {
         <Unavailable title="Token" error={query.error} retry={() => void query.refetch()} />
       )}
       <SafetyCard mint={mint} />
+      <View style={styles.trade}>
+        <View style={styles.tradeButton}>
+          <Button
+            title="Buy"
+            onPress={() => router.push({ pathname: '/swap/[mint]', params: { mint, side: 'buy' } })}
+            testID="token-buy"
+          />
+        </View>
+        <View style={styles.tradeButton}>
+          <Button
+            title="Sell"
+            variant="secondary"
+            onPress={() =>
+              router.push({ pathname: '/swap/[mint]', params: { mint, side: 'sell' } })
+            }
+            testID="token-sell"
+          />
+        </View>
+      </View>
       <ChartCard mint={mint} />
       <MarketCard mint={mint} />
       {query.data && query.data.alternatives.length > 0 && <Alternatives found={query.data} />}
@@ -134,4 +154,6 @@ const styles = StyleSheet.create({
   down: { color: colors.danger, fontSize: 15, fontWeight: '700' },
   other: { paddingVertical: space.sm },
   attribution: { textAlign: 'center' },
+  trade: { flexDirection: 'row', gap: space.sm },
+  tradeButton: { flex: 1 },
 });

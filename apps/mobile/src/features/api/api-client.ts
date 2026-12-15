@@ -19,18 +19,27 @@ export class ApiError extends Error {
 }
 
 export function createApiClient({ baseUrl, currency, fetch: doFetch = fetch }: ApiClientOptions) {
+  async function send<T>(path: string, body?: unknown): Promise<T> {
+    const response = await doFetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
+      method: body === undefined ? 'GET' : 'POST',
+      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: {
+        accept: 'application/json',
+        [CURRENCY_HEADER]: currency,
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      },
+    });
+    if (!response.ok) {
+      const failure = (await response.json().catch(() => null)) as { error?: unknown } | null;
+      const reason = typeof failure?.error === 'string' ? failure.error : undefined;
+      throw new ApiError(path, response.status, reason);
+    }
+    return (await response.json()) as T;
+  }
+
   return {
-    async get<T>(path: string): Promise<T> {
-      const response = await doFetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
-        headers: { accept: 'application/json', [CURRENCY_HEADER]: currency },
-      });
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
-        const reason = typeof body?.error === 'string' ? body.error : undefined;
-        throw new ApiError(path, response.status, reason);
-      }
-      return (await response.json()) as T;
-    },
+    get: <T>(path: string) => send<T>(path),
+    post: <T>(path: string, body: unknown) => send<T>(path, body),
   };
 }
 

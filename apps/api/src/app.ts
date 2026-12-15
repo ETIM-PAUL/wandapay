@@ -20,11 +20,13 @@ import { marketRoutes } from './routes/market';
 import { priceRoutes } from './routes/prices';
 import { rwaRoutes } from './routes/rwa';
 import { safetyRoutes } from './routes/safety';
+import { swapRoutes } from './routes/swap';
 import { walletRoutes } from './routes/wallet';
 import { createRwaService } from './rwa/service';
 import { createMintReader } from './safety/chain';
 import { createSafetyService } from './safety/service';
 import { createSwapTester } from './safety/swap';
+import { createSwapService } from './swap/service';
 import { tokenRoutes } from './routes/tokens';
 import { createCoinList } from './tokens/coin-list';
 import { createTokenResolver } from './tokens/resolver';
@@ -93,6 +95,13 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     onchain,
   });
 
+  const swaps = createSwapService({
+    rpc: createRpc(config.mainnetRpcUrl, options.fetch),
+    apiKey: config.jupiterApiKey,
+    fetch: options.fetch,
+    wait: options.wait,
+  });
+
   const rwa = createRwaService({ client, cache, onchain });
 
   const wallets = createWalletService({
@@ -140,6 +149,7 @@ export function buildApp(config: Config, options: AppOptions = {}) {
     safetyRoutes(routes, safety, localPrices);
     walletRoutes(routes, wallets, localPrices);
     rwaRoutes(routes, rwa, localPrices);
+    swapRoutes(routes, swaps, safety, localPrices);
 
     if (config.env !== 'prod') routes.get('/v1/usage', () => usage.snapshot());
   });

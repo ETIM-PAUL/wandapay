@@ -34,6 +34,8 @@ export interface WalletContextValue {
   disconnect: () => Promise<void>;
   signIn: (payload?: SeekerSignInPayload) => Promise<SeekerSignInResult>;
   signMessage: (message: Uint8Array) => Promise<Uint8Array>;
+  /** Asks the wallet to sign a transaction; nothing is sent. */
+  signTransaction: (transaction: Uint8Array) => Promise<Uint8Array>;
 }
 
 const WalletContext = createContext<WalletContextValue | null>(null);
@@ -106,6 +108,12 @@ export function WalletProvider({
         if (!account) throw new Error('Connect a wallet first');
         const [signed] = await (await seeker()).signMessages([account.address], [message]);
         if (!signed) throw new Error('The wallet returned no signature');
+        return signed;
+      },
+      async signTransaction(transaction) {
+        if (!account) throw new Error('Connect a wallet first');
+        const [signed] = await (await seeker()).signTransactions([transaction]);
+        if (!signed) throw new Error('The wallet returned no signed transaction');
         return signed;
       },
     };

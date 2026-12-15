@@ -44,7 +44,7 @@ export function SafetyCard({ mint }: { mint: string }) {
   return <Verdict safety={query.data} />;
 }
 
-function Verdict({ safety }: { safety: SafetyResponse }) {
+export function Verdict({ safety }: { safety: SafetyResponse }) {
   const verdict = VERDICTS[safety.verdict];
   const { lossPercent } = safety.swap;
   // A large loss is already one of the reasons, so it isn't said twice.

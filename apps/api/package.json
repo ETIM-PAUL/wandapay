@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",
+    "@solana/kit": "^8.6.0",
     "@wandapay/shared": "^0.0.0",
     "fastify": "^5.12.9",
     "ioredis": "^6.1.1",
