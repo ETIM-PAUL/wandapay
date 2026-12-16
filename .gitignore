@@ -31,3 +31,7 @@ apps/mobile/modules/*/android/build/
 google-services.json
 *service-account*.json
 *firebase-adminsdk*.json
+
+# Local notes and tool files
+.taste-skill/
+solana-usage-answer.txt
