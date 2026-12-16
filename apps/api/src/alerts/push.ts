@@ -1,3 +1,4 @@
+import { LOCAL_TOKEN_PREFIX } from '@wandapay/shared';
 import { createSign } from 'node:crypto';
 
 export interface Push {
@@ -113,5 +114,14 @@ export function createFcmNotifier(
         return 'failed';
       }
     },
+  };
+}
+
+/** Nothing is sent to a phone with no push service: it reads its fired alerts and tells the user. */
+export function skipLocalDevices(notifier: Notifier): Notifier {
+  return {
+    configured: notifier.configured,
+    send: async (push) =>
+      push.token.startsWith(LOCAL_TOKEN_PREFIX) ? 'sent' : notifier.send(push),
   };
 }

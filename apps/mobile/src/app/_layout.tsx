@@ -14,6 +14,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { config } from '@/config';
 import { createQueryClient, watchAppState } from '@/features/api/query-client';
+import { LocalAlerts } from '@/features/alerts/local-alerts';
 import { NotificationLinks } from '@/features/alerts/notification-links';
 import { CurrencyProvider } from '@/features/currency/currency-provider';
 import { AppLockProvider } from '@/features/lock/app-lock-provider';
@@ -55,6 +56,7 @@ export default function RootLayout() {
         <WalletProvider cluster={cluster} identity={config.identity}>
           <WidgetSync />
           <NotificationLinks />
+          <LocalAlerts />
           <AppLockProvider>
             <ThemeProvider value={navigationTheme}>
               <LockGate>

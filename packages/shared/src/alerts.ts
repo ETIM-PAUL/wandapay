@@ -59,3 +59,6 @@ export function describeAlert(alert: Pick<Alert, 'kind' | 'threshold' | 'symbol'
       return `${symbol} top 10 wallets hold more than ${alert.threshold}%`;
   }
 }
+
+/** Starts the device ID of a phone that has no push service. The app watches its own alerts. */
+export const LOCAL_TOKEN_PREFIX = 'local:';

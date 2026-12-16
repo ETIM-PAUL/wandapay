@@ -8,7 +8,12 @@ import {
 import Fastify from 'fastify';
 
 import { type Cache, memoryCache } from './cache';
-import { createFcmNotifier, parseServiceAccount, silentNotifier } from './alerts/push';
+import {
+  createFcmNotifier,
+  parseServiceAccount,
+  silentNotifier,
+  skipLocalDevices,
+} from './alerts/push';
 import { createAlertStore } from './alerts/store';
 import { createBubblegumMinter, parseAuthorityKey } from './receipts/minter';
 import { createReceiptService } from './receipts/service';
@@ -158,7 +163,9 @@ export function buildApp(config: Config, options: AppOptions = {}) {
   });
 
   const account = parseServiceAccount(config.fcmServiceAccount);
-  const notifier = account ? createFcmNotifier(account, { fetch: options.fetch }) : silentNotifier;
+  const notifier = skipLocalDevices(
+    account ? createFcmNotifier(account, { fetch: options.fetch }) : silentNotifier,
+  );
   const alertStore = createAlertStore(cache);
   const alertWorker = createAlertWorker({
     store: alertStore,
