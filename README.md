@@ -12,6 +12,8 @@ It never holds money and never sees a private key. Your wallet app signs every t
 
 Built for the CoinGecko × Superteam **Long Tail** hackathon, Seeker Mobile Apps track.
 
+**▶ [Watch the demo video](https://drive.google.com/file/d/1LtCG4uCgu9qh1x8ShGYcfep7OJv-cGj5/view?usp=sharing)** · **[Download the APK](https://github.com/ETIM-PAUL/wandapay/releases/latest/download/wandapay.apk)** · **[Website](https://etim-paul.github.io/wandapay/)**
+
 ---
 
 ## The problem
