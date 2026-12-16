@@ -30,10 +30,10 @@ export async function getPushToken(): Promise<string> {
     const token = await Notifications.getDevicePushTokenAsync();
     if (typeof token.data !== 'string') throw new Error('no token');
     return token.data;
-  } catch {
-    throw new PushUnavailable(
-      'This build cannot receive push notifications yet: it needs Firebase set up.',
-    );
+  } catch (error) {
+    // Firebase needs Google Play services and a connection. Say what actually went wrong.
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new PushUnavailable(`This phone could not register for push notifications: ${reason}`);
   }
 }
 
