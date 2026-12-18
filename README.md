@@ -321,7 +321,7 @@ Live API: `https://wandapay-api.fly.dev/health`
 
 ## Honest status
 
-- Tested with unit tests (300+) and on an Android emulator. The next step is more time on real Seeker hardware and cheaper phones, and a pilot with a real shop.
+- Tested with unit tests (300+) and on an Android emulator and an Android device. The next step is more time on real Seeker hardware and cheaper phones, and a pilot with a real shop.
 - Receipt images are SVG, which some wallets may not draw.
 - Perks, alerts and recurring-buy reminders are tied to a phone, not an account.
 - Recurring buys are reminders by design: a wallet cannot sign without you.
